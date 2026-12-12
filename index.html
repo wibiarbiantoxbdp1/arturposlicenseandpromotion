@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARTUR POS — Sistem Kasir Modern, Multi-Gudang & Akuntansi Ritel</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            },
+            colors: {
+              navy: { 800: '#16213E', 900: '#0B132B', 950: '#070C1D' },
+              cyanbrand: { 400: '#22D3EE', 500: '#00D2FF', 600: '#0284C7' },
+              brand: { 500: '#00A8E8', 600: '#007EA7', 700: '#003459' }
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- Lucide Icons & Supabase JS -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .hidden { display: none !important; }
+    body.device-sim-active { overflow: hidden; background-color: #020617; }
+
+    /* Custom Scrollbar & Typing Animation untuk AI Support Widget */
+    .artur-ai-scroll::-webkit-scrollbar { width: 5px; }
+    .artur-ai-scroll::-webkit-scrollbar-track { background: transparent; }
+    .artur-ai-scroll::-webkit-scrollbar-thumb { background-color: rgba(34, 211, 238, 0.35); border-radius: 9999px; }
+
+    @keyframes arturPulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .artur-typing-dot:nth-child(1) { animation: arturPulseDot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+    .artur-typing-dot:nth-child(2) { animation: arturPulseDot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+    .artur-typing-dot:nth-child(3) { animation: arturPulseDot 1.4s infinite ease-in-out both; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-cyanbrand-500 selection:text-navy-950">
+
+  <!-- DEVICE VIEWPORT SWITCHER TOOLBAR -->
+  <div id="device-preview-toolbar" class="sticky top-0 z-[95] bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-cyanbrand-500/15 border border-cyanbrand-500/30 text-cyanbrand-400 font-mono text-[10px] font-bold">RESPONSIVE VIEW</span>
+        <span id="device-dimension-label" class="text-slate-400 font-mono text-[11px] hidden sm:inline">Desktop Fullscreen (100%)</span>
+      </div>
+
+      <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="btn-view-desktop" onclick="switchDevicePreviewMode('desktop')" class="px-3 py-1.5 rounded-lg font-extrabold flex items-center gap-1.5 bg-cyanbrand-500 text-navy-950 shadow transition">
+          <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+          <span>Desktop</span>
+        </button>
+        <button type="button" id="btn-view-tablet" onclick="switchDevicePreviewMode('tablet')" class="px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 text-slate-300 hover:text-white transition">
+          <i data-lucide="tablet" class="w-3.5 h-3.5"></i>
+          <span>Tablet</span>
+        </button>
+        <button type="button" id="btn-view-mobile" onclick="switchDevicePreviewMode('mobile')" class="px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 text-slate-300 hover:text-white transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Mobile</span>
+        </button>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
+        <span>Pratinjau Tata Letak Multi-Perangkat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulasi Frame Viewport -->
+  <div id="device-sim-stage" class="hidden fixed inset-x-0 bottom-0 top-[49px] z-[90] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-auto">
+    <div id="device-sim-bezel" class="bg-slate-900 border-[6px] border-slate-800 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 h-full max-h-[860px]" style="width: 390px;">
+      <div class="bg-slate-900 px-4 py-1.5 flex items-center justify-between border-b border-slate-800 text-[10px] font-mono text-slate-400 shrink-0">
+        <span id="bezel-device-title">iPhone / Android Mobile (390px)</span>
+        <span class="w-12 h-1.5 rounded-full bg-slate-700"></span>
+        <span class="text-emerald-400">● LIVE</span>
+      </div>
+      <iframe id="device-sim-iframe" class="w-full flex-1 border-0 bg-slate-950" title="Responsive Mobile/Tablet Preview"></iframe>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="landing-toast" class="fixed top-14 right-5 z-[120] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="landing-modal-backdrop" class="fixed inset-0 z-[110] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="landing-modal-box" class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header id="main-site-navbar" class="sticky top-[49px] z-40 bg-navy-950/85 backdrop-blur-lg border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-lg">
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 48L44 16L52 22L28 54L18 48Z" fill="#0B132B"/>
+            <path d="M24 46L43 22L48 26L29 50L24 46Z" fill="#00D2FF"/>
+            <path d="M54 14H66L92 86H79L60 32L41 86H28L54 14Z" fill="#0B132B"/>
+            <path d="M60 32L79 86H86L64 22L60 32Z" fill="#00D2FF"/>
+            <path d="M46 66C56 54 78 52 94 64L87 72C75 63 59 64 52 74L46 66Z" fill="#00D2FF" stroke="#0B132B" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-black text-base sm:text-lg tracking-tight leading-none">
+            <span class="text-white">Artur</span> <span class="text-cyanbrand-400">POS</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] text-slate-400 font-mono">RETAIL, CAFE & ERP SYSTEM</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-slate-300">
+        <a href="#fitur" class="hover:text-cyanbrand-400 transition">Fitur</a>
+        <a href="#cara-kerja" class="hover:text-cyanbrand-400 transition">Cara Kerja</a>
+        <a href="#sandbox" class="hover:text-cyanbrand-400 transition">Live Demo</a>
+        <a href="#harga" class="hover:text-cyanbrand-400 transition">Harga</a>
+        <a href="#testimoni" class="hover:text-cyanbrand-400 transition">Testimoni</a>
+        <a href="#faq" class="hover:text-cyanbrand-400 transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="nav-cms-btn" onclick="openCmsEditorModal()" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500 text-navy-950 font-extrabold text-xs items-center gap-1.5 shadow relative">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Owner Panel</span>
+          <span id="nav-pending-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+        </button>
+        <button onclick="openLicenseStatusModal()" class="hidden lg:inline-flex px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyanbrand-500/50 text-slate-200 font-bold text-xs transition items-center gap-1.5">
+          <i data-lucide="search-check" class="w-3.5 h-3.5 text-cyanbrand-400"></i>
+          <span>Cek Lisensi</span>
+        </button>
+        <button onclick="openTrialGeneratorModal('TRIAL')" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-400 font-bold text-xs transition">
+          Coba Gratis 14 Hari
+        </button>
+        <a id="nav-open-app-btn" href="app.html" target="_blank" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-cyanbrand-500 to-brand-500 hover:opacity-95 text-navy-950 font-extrabold text-[11px] sm:text-xs shadow-lg shadow-cyanbrand-500/20 flex items-center gap-1">
+          <span>Buka Kasir</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </a>
+        <button type="button" onclick="toggleMobileNavDrawer()" aria-label="Buka Menu Navigasi" class="md:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:border-cyanbrand-500/40">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-slate-800/90 bg-navy-950 px-4 py-4 space-y-3 text-xs">
+      <div class="grid grid-cols-2 gap-2 font-bold text-slate-200">
+        <a href="#fitur" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Fitur Unggulan</a>
+        <a href="#cara-kerja" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Cara Kerja</a>
+        <a href="#sandbox" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Live Demo</a>
+        <a href="#harga" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Paket & Harga</a>
+        <a href="#testimoni" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Testimoni</a>
+        <a href="#faq" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">FAQ Bantuan</a>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="toggleMobileNavDrawer(false); openLicenseStatusModal();" class="py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-cyanbrand-300 font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="search-check" class="w-3.5 h-3.5"></i>
+          <span>Cek Lisensi</span>
+        </button>
+        <button type="button" onclick="toggleMobileNavDrawer(false); openTrialGeneratorModal('TRIAL');" class="py-2.5 px-3 rounded-xl bg-cyanbrand-500 text-navy-950 font-black">
+          Trial Gratis 14 Hari
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-24 bg-gradient-to-b from-navy-950 via-navy-900 to-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyanbrand-500/15 border border-cyanbrand-500/30 text-cyanbrand-300 text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="cms-hero-badge">TERINTEGRASI AKUNTANSI PSAK, MULTI-GUDANG & SOP ANTI USER-ERROR</span>
+      </div>
+
+      <h1 id="cms-hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight max-w-4xl mx-auto leading-[1.12]">
+        Kelola Kasir, Bahan Baku & Jurnal Keuangan Toko dalam <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanbrand-400 to-brand-500">Satu Sistem Cerdas</span>
+      </h1>
+
+      <p id="cms-hero-subtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Dirancang khusus untuk Ritel, Minimarket, Cafe, dan Restoran. Dilengkapi kalkulasi HPP resep otomatis, cetak struk thermal 58mm/80mm, sinkronisasi multi-perangkat, serta validasi SOP anti salah input.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="openTrialGeneratorModal('TRIAL')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyanbrand-500 to-brand-500 hover:opacity-95 text-navy-950 font-black text-sm shadow-xl shadow-cyanbrand-500/25 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Generate Kode Trial Gratis 14 Hari</span>
+        </button>
+        <a href="#sandbox" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-white font-bold text-sm flex items-center gap-2">
+          <i data-lucide="play-circle" class="w-4 h-4 text-cyanbrand-400"></i>
+          <span>Coba Live Demo di Halaman Ini</span>
+        </a>
+        <button type="button" onclick="toggleArturAiWidget(true)" class="px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-cyanbrand-500/40 text-cyanbrand-300 font-bold text-sm flex items-center gap-2">
+          <i data-lucide="bot" class="w-4 h-4 text-cyanbrand-400"></i>
+          <span>Tanya Asisten AI ARTUR POS</span>
+        </button>
+      </div>
+
+      <div id="cms-stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto pt-8 text-left"></div>
+    </div>
+  </section>
+
+  <!-- FEATURES GRID -->
+  <section id="fitur" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 id="cms-features-heading" class="text-2xl sm:text-3xl font-black">Fitur Lengkap Siap Pakai untuk Skala UMKM hingga Franchise</h2>
+      <p id="cms-features-subheading" class="text-xs sm:text-sm text-slate-400 mt-2">Tidak perlu aplikasi terpisah antara mesin kasir, stok gudang, dan pembukuan akuntansi.</p>
+    </div>
+
+    <div id="cms-features-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-xs"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="cara-kerja" class="py-14 bg-slate-900/50 border-y border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-[11px] font-bold">ONBOARDING CEPAT 5 MENIT</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Cara Mulai Menggunakan ARTUR POS</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Tanpa instalasi server rumit, langsung siap transaksi di perangkat kasir Anda.</p>
+      </div>
+
+      <div id="cms-steps-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- LIVE TRIAL SANDBOX SECTION -->
+  <section id="sandbox" class="py-16 bg-navy-950 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 rounded-lg bg-cyanbrand-500/15 text-cyanbrand-400 font-mono text-[11px] font-bold">INTERACTIVE LIVE TRIAL SANDBOX</span>
+          <h2 class="text-2xl font-black mt-1">Uji Coba Langsung Aplikasi Kasir ARTUR POS</h2>
+          <p class="text-xs text-slate-400">Gunakan akun demo <strong>owner</strong> / <strong>kasir</strong> dengan PIN <strong>1234</strong> untuk mencoba seluruh fitur.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openTrialGeneratorModal('TRIAL')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-400 text-xs font-bold">Dapatkan Kode Trial Sendiri</button>
+          <a id="sandbox-fullscreen-btn" href="app.html" target="_blank" onclick="return handleOpenPosAppLink(event)" class="px-4 py-2.5 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            <span>Buka Layar Penuh</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="sandbox-wrapper" class="rounded-3xl overflow-hidden border-2 border-slate-800 shadow-2xl bg-slate-900 relative">
+        <iframe id="sandbox-iframe" src="about:blank" class="w-full h-[760px] border-0 bg-slate-950" title="Artur POS Live Demo"></iframe>
+        <div id="sandbox-fallback-banner" class="hidden p-8 sm:p-10 text-center bg-gradient-to-b from-slate-900 to-navy-950 border-t border-slate-800 space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-cyanbrand-500/15 text-cyanbrand-400 flex items-center justify-center">
+            <i data-lucide="monitor-play" class="w-7 h-7"></i>
+          </div>
+          <div class="text-base font-extrabold text-white">Pratinjau Aplikasi Kasir (app.html) Siap Dijalankan</div>
+          <p class="text-xs text-slate-300 max-w-xl mx-auto leading-relaxed">
+            Saat dibuka dalam mode pratinjau terisolasi atau sebelum kedua file (<code>index.html</code> dan <code>app.html</code>) di-upload ke satu folder hosting, gunakan tombol di bawah atau klik tab file <strong>Aplikasi Utama ARTUR POS (app.html)</strong> untuk mencoba mesin kasir secara penuh.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <a id="fallback-open-btn" href="app.html" target="_blank" onclick="return handleOpenPosAppLink(event)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-extrabold text-xs shadow-lg">
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+              <span>Buka Aplikasi Kasir (app.html)</span>
+            </a>
+            <button onclick="openTrialGeneratorModal('TRIAL')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
+              <i data-lucide="key-round" class="w-4 h-4 text-cyanbrand-400"></i>
+              <span>Generate Kode Trial 14 Hari</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING & SUBSCRIPTION LICENSE SECTION -->
+  <section id="harga" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 id="cms-pricing-heading" class="text-2xl sm:text-3xl font-black">Pilih Paket Langganan & Lisensi ARTUR POS</h2>
+      <p id="cms-pricing-subheading" class="text-xs sm:text-sm text-slate-400 mt-2">Fleksibel mulai dari Trial Gratis 14 Hari, Langganan Bulanan, Tahunan Hemat, hingga Lisensi Lifetime Permanen.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+      <!-- 1. TRIAL 14 HARI -->
+      <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px]">GRATIS 14 HARI</span>
+          <h3 id="cms-title-trial" class="text-lg font-black">Trial Starter</h3>
+          <div class="text-2xl sm:text-3xl font-black font-mono text-white">Rp 0 <span class="text-xs font-normal text-slate-400">/ 14 hari</span></div>
+          <ul class="space-y-2 text-slate-300 pt-2">
+            <li>✓ Akses penuh modul Kasir, Gudang & Akuntansi</li>
+            <li>✓ Kode aktivasi instan langsung aktif</li>
+            <li>✓ Cocok untuk uji coba operasional outlet</li>
+          </ul>
+        </div>
+        <button onclick="openTrialGeneratorModal('TRIAL')" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-400 font-extrabold">Generate Kode Trial</button>
+      </div>
+
+      <!-- 2. PRO BULANAN -->
+      <div class="p-6 rounded-3xl bg-slate-900 border border-sky-500/40 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold text-[10px]">FLEXIBLE • LANGGANAN BULANAN</span>
+          <h3 id="cms-title-monthly" class="text-lg font-black">Pro Bulanan (30 Hari)</h3>
+          <div id="cms-price-monthly" class="text-2xl sm:text-3xl font-black font-mono text-sky-400">Rp 149.000 <span class="text-xs font-normal text-slate-400">/ bulan</span></div>
+          <ul class="space-y-2 text-slate-300 pt-2">
+            <li>✓ Multi-Device Cloud Sync Real-Time</li>
+            <li>✓ Partisi Database Cloud Terisolasi</li>
+            <li>✓ Tanpa kontrak jangka panjang, perpanjang tiap bulan</li>
+          </ul>
+        </div>
+        <button onclick="openTrialGeneratorModal('PRO_MONTHLY')" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow">Pilih Paket Bulanan</button>
+      </div>
+
+      <!-- 3. PRO TAHUNAN -->
+      <div class="p-6 rounded-3xl bg-gradient-to-b from-navy-900 to-slate-900 border-2 border-cyanbrand-500 shadow-2xl shadow-cyanbrand-500/10 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <span class="px-2.5 py-1 rounded-full bg-cyanbrand-500 text-navy-950 font-black text-[10px]">PALING HEMAT • PRO ANNUAL</span>
+          <h3 id="cms-title-pro" class="text-lg font-black">Pro Tahunan (365 Hari)</h3>
+          <div id="cms-price-pro" class="text-2xl sm:text-3xl font-black font-mono text-cyanbrand-400">Rp 1.490.000 <span class="text-xs font-normal text-slate-300">/ tahun</span></div>
+          <ul class="space-y-2 text-slate-200 pt-2">
+            <li>✓ Hemat 2 bulan dibanding paket bulanan</li>
+            <li>✓ Multi-Device Cloud Sync Tanpa Batas Kasir</li>
+            <li>✓ Resep BOM, Multi-Gudang & Laba Rugi P&L</li>
+            <li>✓ Prioritas Support & Update Fitur Gratis</li>
+          </ul>
+        </div>
+        <button onclick="openTrialGeneratorModal('PRO_ANNUAL')" class="w-full py-3 rounded-2xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black shadow-lg">Pesan Paket Tahunan</button>
+      </div>
+
+      <!-- 4. LIFETIME ENTERPRISE -->
+      <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px]">SEKALI BAYAR SELAMANYA</span>
+          <h3 id="cms-title-life" class="text-lg font-black">Lifetime Enterprise</h3>
+          <div id="cms-price-life" class="text-2xl sm:text-3xl font-black font-mono text-white">Rp 3.490.000 <span class="text-xs font-normal text-slate-400">/ selamanya</span></div>
+          <ul class="space-y-2 text-slate-300 pt-2">
+            <li>✓ Lisensi Aktif Permanen Tanpa Biaya Bulanan/Tahunan</li>
+            <li>✓ Bebas Custom Nama & Header Struk Outlet</li>
+            <li>✓ Bantuan Setup Awal Master Menu & Akun COA</li>
+          </ul>
+        </div>
+        <button onclick="openTrialGeneratorModal('LIFETIME')" class="w-full py-3 rounded-2xl bg-white hover:bg-slate-200 text-navy-950 font-extrabold">Ambil Lisensi Lifetime</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimoni" class="py-16 bg-slate-900/50 border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-[11px] font-bold">DIPERCAYA PELAKU USAHA</span>
+        <h2 id="cms-testi-heading" class="text-2xl sm:text-3xl font-black mt-2">Cerita Sukses Pemilik Cafe, Resto & Ritel</h2>
+        <p id="cms-testi-subheading" class="text-xs sm:text-sm text-slate-400 mt-2">Bagaimana ARTUR POS membantu memangkas kebocoran stok bahan baku dan merapikan laporan laba rugi.</p>
+      </div>
+
+      <div id="cms-testi-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-16 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-10">
+      <span class="px-2.5 py-1 rounded-lg bg-cyanbrand-500/15 text-cyanbrand-400 font-mono text-[11px] font-bold">FAQ & BANTUAN TEKNIS</span>
+      <h2 id="cms-faq-heading" class="text-2xl sm:text-3xl font-black mt-2">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+      <p id="cms-faq-subheading" class="text-xs sm:text-sm text-slate-400 mt-2">Jawaban cepat seputar lisensi, printer kasir, koneksi internet, dan sinkronisasi multi-perangkat.</p>
+    </div>
+
+    <div id="cms-faq-list" class="space-y-3 text-xs"></div>
+  </section>
+
+  <!-- CLOSING CTA BANNER -->
+  <section class="pb-16 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-navy-900 via-navy-800 to-brand-700 border border-cyanbrand-500/30 p-8 sm:p-12 text-center space-y-5 shadow-2xl">
+      <h2 id="cms-cta-title" class="text-2xl sm:text-4xl font-black text-white max-w-3xl mx-auto leading-tight">
+        Siap Meng-Upgrade Operasional Kasir & Pembukuan Toko Anda Hari Ini?
+      </h2>
+      <p id="cms-cta-subtitle" class="text-xs sm:text-sm text-slate-200 max-w-xl mx-auto">
+        Mulai dengan Trial Gratis 14 Hari tanpa kartu kredit. Semua data menu dan transaksi selama trial otomatis tersimpan saat Anda upgrade ke paket Pro atau Lifetime.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="openTrialGeneratorModal('TRIAL')" class="px-6 py-3.5 rounded-2xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black text-sm shadow-lg">
+          Mulai Trial Gratis 14 Hari Sekarang
+        </button>
+        <a id="cta-wa-btn" href="https://wa.me/6287726978535" target="_blank" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Tanya Konsultan via WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="kontak" class="border-t border-slate-800/80 bg-navy-950 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div ondblclick="revealAdminCmsAccess(true)" title="Double-click untuk akses Owner Panel" class="cursor-pointer select-none">
+        © 2026 <strong class="text-white">ARTUR POS</strong> — Modern Retail & F&B ERP System. All Rights Reserved.
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="revealAdminCmsAccess(true)" class="text-slate-500 hover:text-amber-400 font-semibold transition">Owner Login</button>
+        <a id="footer-wa-link" href="https://wa.me/6287726978535" target="_blank" class="hover:text-cyanbrand-400 font-semibold">WhatsApp: +6287726978535</a>
+        <a id="footer-email-link" href="mailto:wibiarbiantoxbdp1@gmail.com" class="hover:text-cyanbrand-400 font-semibold">wibiarbiantoxbdp1@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- FLOATING AI CUSTOMER SUPPORT WIDGET (RAKA — ARTUR POS AI)               -->
+  <!-- ======================================================================= -->
+  <div id="artur-ai-widget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[85] flex flex-col items-end">
+    <!-- Pop-up Jendela Chat -->
+    <div id="artur-ai-window"
+         class="hidden mb-3 w-[calc(100vw-2rem)] sm:w-[395px] h-[510px] max-h-[76vh] bg-navy-950 border border-cyanbrand-500/40 rounded-3xl shadow-2xl shadow-cyanbrand-500/15 flex flex-col overflow-hidden transition-all duration-200">
+      <!-- Header -->
+      <div class="px-4 py-3.5 bg-gradient-to-r from-navy-900 via-navy-800 to-brand-700 border-b border-cyanbrand-500/30 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="relative">
+            <div class="w-9 h-9 rounded-2xl bg-cyanbrand-500/20 border border-cyanbrand-400/50 flex items-center justify-center font-black text-cyanbrand-300 text-sm">
+              R
+            </div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-navy-900"></span>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-xs sm:text-sm leading-tight">Raka — ARTUR POS AI</h3>
+            <p class="text-[10px] text-cyanbrand-300 font-mono">Product Specialist • Online 24/7</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="resetArturAiChat()" title="Percakapan Baru" class="text-[10px] font-bold bg-slate-900/70 hover:bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+            Reset
+          </button>
+          <button type="button" onclick="toggleArturAiWidget(false)" title="Tutup Chat" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Suggestions Bar -->
+      <div class="px-3 py-2 bg-navy-900/80 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto shrink-0 text-[10px]">
+        <button type="button" onclick="sendQuickArturAiPrompt('Apakah aplikasi tetap jalan kalau sinyal internet mati?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
+          📶 Internet Mati?
+        </button>
+        <button type="button" onclick="sendQuickArturAiPrompt('Bagaimana cara potong stok bahan baku kafe otomatis?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
+          ☕ Resep BOM Kafe
+        </button>
+        <button type="button" onclick="sendQuickArturAiPrompt('Jelaskan perbedaan paket Trial, Bulanan, Tahunan, dan Lifetime')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
+          💳 Harga & Lisensi
+        </button>
+      </div>
+
+      <!-- Area Chat Messages -->
+      <div id="artur-ai-messages" class="flex-1 p-3.5 overflow-y-auto artur-ai-scroll space-y-3 bg-slate-950/90 text-xs">
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-xl bg-cyanbrand-500/20 border border-cyanbrand-500/40 flex items-center justify-center text-[11px] font-black text-cyanbrand-300 shrink-0 mt-0.5">
+            R
+          </div>
+          <div class="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 leading-relaxed max-w-[85%]">
+            Halo Kak! 👋 Saya <strong>Raka</strong>, asisten AI resmi <strong>ARTUR POS</strong>. Ada yang ingin ditanyakan seputar fitur kasir Ritel/F&amp;B, cara kerja offline, printer thermal, atau cara daftar paket?
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="artur-ai-typing" class="hidden px-4 py-2 bg-slate-950 border-t border-slate-800/80">
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <div class="flex items-center gap-1 bg-slate-900 px-2.5 py-1.5 rounded-full border border-slate-800">
+            <span class="w-1.5 h-1.5 bg-cyanbrand-400 rounded-full artur-typing-dot"></span>
+            <span class="w-1.5 h-1.5 bg-cyanbrand-400 rounded-full artur-typing-dot"></span>
+            <span class="w-1.5 h-1.5 bg-cyanbrand-400 rounded-full artur-typing-dot"></span>
+          </div>
+          <span>Raka sedang menyiapkan jawaban...</span>
+        </div>
+      </div>
+
+      <!-- Form Input -->
+      <form onsubmit="handleArturAiSubmit(event)" class="p-2.5 bg-navy-900 border-t border-slate-800 shrink-0">
+        <div class="flex items-end gap-2">
+          <textarea id="artur-ai-input"
+                    rows="1"
+                    placeholder="Tanya fitur, harga, atau cara daftar..."
+                    onkeydown="handleArturAiKeyDown(event)"
+                    oninput="autoResizeArturAiTextarea(this)"
+                    class="flex-1 bg-slate-950 text-slate-100 placeholder-slate-400 text-xs rounded-xl px-3.5 py-2.5 border border-slate-700 focus:outline-none focus:border-cyanbrand-500 resize-none max-h-24 leading-relaxed"></textarea>
+          <button id="artur-ai-send-btn"
+                  type="submit"
+                  class="bg-gradient-to-r from-cyanbrand-500 to-brand-500 hover:opacity-95 disabled:opacity-50 text-navy-950 font-black p-2.5 rounded-xl transition shrink-0 shadow">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
+          <span>AI Assistant • ARTUR POS</span>
+          <a id="artur-ai-wa-link" href="https://wa.me/6287726978535" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-bold">
+            Chat Admin WA →
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tombol Floating Launcher -->
+    <button type="button"
+            onclick="toggleArturAiWidget()"
+            class="group flex items-center gap-2.5 bg-gradient-to-r from-navy-900 to-brand-700 hover:from-navy-800 hover:to-brand-600 text-white font-extrabold px-4 py-3 rounded-full shadow-2xl shadow-cyanbrand-500/25 border border-cyanbrand-400/50 transition-all">
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyanbrand-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyanbrand-400"></span>
+      </span>
+      <span class="text-xs tracking-tight">Tanya AI ARTUR POS</span>
+    </button>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    window.addEventListener("error", function(ev) {
+      console.error("Landing Error:", ev.error || ev.message);
+    });
+    window.addEventListener("unhandledrejection", function(ev) {
+      console.warn("Landing Promise Rejection:", ev.reason);
+      ev.preventDefault();
+    });
+
+    function safeRenderIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function escAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    const SUPABASE_URL = "https://ygsdvtllgxcikvqkfqts.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlnc2R2dGxsZ3hjaWt2cWtmcXRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzg0NjMsImV4cCI6MjExMTg1NDQ2M30.nKO4Z-nBZNdH3IxYFAn4y-H-7T_mNecPwgjChzKMp0U";
+    const CMS_STORAGE_KEY = "ARTUR_LANDING_CMS_V4";
+    const LOCAL_LICENSES_KEY = "ARTUR_OWNER_LICENSES_LOG_V2";
+    const CLOUD_LICENSE_REGISTRY_ID = "ARTUR_LICENSE_REGISTRY_BACKUP";
+
+    const DEFAULT_SITE_CONFIG = {
+      posAppUrl: "app.html",
+      ownerPin: "1234",
+      ownerWhatsapp: "6287726978535",
+      ownerEmail: "wibiarbiantoxbdp1@gmail.com",
+      paymentBankInfo: "BCA 1234567890 a.n. Artur Wijaya (atau QRIS Resmi ARTUR POS)",
+      waOrderTemplate: "Halo Admin ARTUR POS, saya ingin konfirmasi pembayaran lisensi:\n• Kode Lisensi: {CODE}\n• Paket: {PLAN} ({PRICE})\n• Nama Outlet: {OUTLET}\n• Email: {EMAIL}\nMohon aktivasi status menjadi ACTIVE. Terima kasih.",
+      waActiveNotifyTemplate: "Halo {OUTLET},\nPembayaran lisensi *ARTUR POS* Anda telah kami terima dan kode lisensi berikut sudah berstatus *ACTIVE*:\n• Kode Lisensi: *{CODE}*\n• Paket: {PLAN}\n• Masa Berlaku: s/d {EXPIRES}\n\nSilakan masukkan kode tersebut pada menu *Pengaturan, Print & Lisensi* di aplikasi ARTUR POS. Terima kasih!",
+      emailActiveSubject: "Aktivasi Lisensi ARTUR POS Berhasil — {CODE}",
+      emailActiveBody: "Halo {OUTLET},\n\nTerima kasih telah berlangganan ARTUR POS. Kode lisensi Anda ({CODE}) untuk paket {PLAN} kini telah berstatus ACTIVE dan berlaku hingga {EXPIRES}.\n\nCara Aktivasi:\n1. Buka aplikasi kasir ARTUR POS.\n2. Masuk ke menu Pengaturan, Print & Lisensi.\n3. Masukkan kode lisensi di atas dan klik Aktivasi Kode.\n\nSalam sukses,\nTim ARTUR POS",
+      heroBadge: "TERINTEGRASI AKUNTANSI PSAK, MULTI-GUDANG & SOP ANTI USER-ERROR",
+      heroTitle: "Kelola Kasir, Bahan Baku & Jurnal Keuangan Toko dalam Satu Sistem Cerdas",
+      heroSubtitle: "Dirancang khusus untuk Ritel, Minimarket, Cafe, dan Restoran. Dilengkapi kalkulasi HPP resep otomatis, cetak struk thermal 58mm/80mm, sinkronisasi multi-perangkat, serta validasi SOP anti salah input.",
+      statsList: [
+        { value: "100%", label: "Otomatisasi Jurnal PSAK" },
+        { value: "< 2 Detik", label: "Kecepatan Cetak Struk" },
+        { value: "Multi-Device", label: "Cloud Sync Real-Time" },
+        { value: "24/7", label: "Mode Offline-First Aman" }
+      ],
+      stepsList: [
+        {
+          step: "01",
+          title: "Pilih Paket & Konfirmasi",
+          description: "Pilih Trial Gratis 14 Hari (langsung aktif) atau paket Pro/Lifetime untuk mendapatkan kode pesanan (PENDING_PAYMENT)."
+        },
+        {
+          step: "02",
+          title: "Aktivasi Kode di Aplikasi POS",
+          description: "Setelah pembayaran dikonfirmasi lunas oleh Admin menjadi ACTIVE, masukkan kode lisensi pada menu Pengaturan di aplikasi ARTUR POS."
+        },
+        {
+          step: "03",
+          title: "Import Menu & Siap Jualan",
+          description: "Unggah daftar menu via Excel / Quick Paste, atur printer thermal 58/80mm, dan kasir langsung siap bertransaksi."
+        }
+      ],
+      featuresHeading: "Fitur Lengkap Siap Pakai untuk Skala UMKM hingga Franchise",
+      featuresSubheading: "Tidak perlu aplikasi terpisah antara mesin kasir, stok gudang, dan pembukuan akuntansi.",
+      featuresColumns: "3",
+      featuresList: [
+        { id: "feat-1", icon: "zap", color: "cyan", title: "Kasir Cepat, Barcode & Split Payment", description: "Mendukung scanner barcode USB/Bluetooth, Hold Bill, nomor antrian otomatis, dan pembayaran gabungan Tunai + QRIS + EDC." },
+        { id: "feat-2", icon: "book-open-check", color: "emerald", title: "Jurnal Akuntansi Otomatis & Laba Rugi", description: "Setiap penjualan, retur, petty cash, hingga settlement MDR QRIS/EDC otomatis menjurnal ke Buku Besar dan Laporan Laba Rugi (P&L)." },
+        { id: "feat-3", icon: "cooking-pot", color: "amber", title: "Resep Menu (BOM) & Multi-Gudang", description: "Potong stok bahan baku (gram/ml/pcs) secara otomatis tiap kali menu terjual, lengkap dengan transfer antar gudang & log barang expired." },
+        { id: "feat-4", icon: "shield-check", color: "rose", title: "SOP Guard Anti Human-Error", description: "Proteksi otomatis memblokir jual rugi (harga di bawah HPP), mencegah transaksi sebelum shift dibuka, dan menjaga jurnal tetap seimbang." },
+        { id: "feat-5", icon: "crown", color: "purple", title: "Member Tier & Promo Season", description: "Tingkatan member Silver, Gold, Platinum otomatis naik berdasarkan akumulasi belanja, plus promo diskon spesifik per Class/Group/Item." },
+        { id: "feat-6", icon: "printer", color: "sky", title: "Custom Struk 58/80mm & Multi-Device", description: "Desain struk kasir & kitchen ticket sesuai kebutuhan toko. Bisa dijalankan di Windows Desktop, Tablet Android, maupun browser." }
+      ],
+      pricingHeading: "Pilih Paket Langganan & Lisensi ARTUR POS",
+      pricingSubheading: "Fleksibel mulai dari Trial Gratis 14 Hari, Langganan Bulanan, Tahunan Hemat, hingga Lisensi Lifetime Permanen.",
+      titleTrial: "Trial Starter",
+      titleMonthly: "Pro Bulanan (30 Hari)",
+      priceMonthly: "Rp 149.000",
+      titlePro: "Pro Tahunan (365 Hari)",
+      pricePro: "Rp 1.490.000",
+      titleLife: "Lifetime Enterprise",
+      priceLifetime: "Rp 3.490.000",
+      testiHeading: "Cerita Sukses Pemilik Cafe, Resto & Ritel",
+      testiSubheading: "Bagaimana ARTUR POS membantu memangkas kebocoran stok bahan baku dan merapikan laporan laba rugi.",
+      testimonialsList: [
+        { id: "tst-1", name: "Rizky Pratama", role: "Owner Kopi Senja & Roastery (3 Cabang)", quote: "Sebelumnya stok susu dan biji kopi sering selisih karena takaran barista manual. Sejak pakai fitur Resep BOM di ARTUR POS, HPP per cup otomatis terhitung dan stok gudang jauh lebih terkontrol." },
+        { id: "tst-2", name: "Dewi Anggraini", role: "Pemilik Minimarket Berkah Mart", quote: "Scan barcode cepat, kasir baru langsung paham karena ada SOP Guard yang mencegah salah harga di bawah modal. Malam hari tutup shift langsung keluar jurnal & laporan laba rugi." },
+        { id: "tst-3", name: "Hendra Wijaya", role: "Operational Manager Bistro Nusantara", quote: "Sinkronisasi antara tablet kasir depan dan laptop admin di kantor belakang berjalan real-time. Fitur split payment QRIS + Tunai serta cetak kitchen ticket sangat membantu saat jam ramai." }
+      ],
+      faqHeading: "Pertanyaan yang Sering Diajukan (FAQ)",
+      faqSubheading: "Jawaban cepat seputar lisensi, printer kasir, koneksi internet, dan sinkronisasi multi-perangkat.",
+      faqList: [
+        { id: "faq-1", question: "Apakah ARTUR POS tetap bisa dipakai saat internet mati atau tidak stabil?", answer: "Bisa! ARTUR POS dirancang dengan arsitektur Offline-First. Kasir tetap dapat mencatat transaksi dan mencetak struk secara lokal tanpa hambatan. Begitu koneksi internet kembali tersambung, data otomatis tersinkronisasi ke Cloud." },
+        { id: "faq-2", question: "Printer kasir dan barcode scanner apa saja yang didukung?", answer: "Mendukung seluruh printer thermal ukuran 58mm maupun 80mm (koneksi USB, Bluetooth, Serial COM, maupun LAN/Wi-Fi IP Port 9100), serta semua scanner barcode USB dan Bluetooth." },
+        { id: "faq-3", question: "Apakah 1 kode lisensi bisa dipakai di lebih dari 1 perangkat (Kasir & Admin)?", answer: "Ya, pada paket Pro Bulanan, Pro Tahunan, dan Lifetime Anda dapat menghubungkan beberapa perangkat sekaligus (misal: Tablet Kasir Depan, Dapur, dan Laptop Owner) menggunakan kode lisensi yang sama dengan database cloud terisolasi." },
+        { id: "faq-4", question: "Bagaimana proses aktivasi paket berbayar (Pro Bulanan, Tahunan & Lifetime)?", answer: "Saat mendaftar paket berbayar, kode lisensi Anda dibuat dengan status awal PENDING_PAYMENT. Setelah Anda menyelesaikan pembayaran dan dikonfirmasi oleh Admin menjadi ACTIVE, kode langsung dapat diaktifkan di aplikasi ARTUR POS." },
+        { id: "faq-5", question: "Apakah tersedia bantuan input master menu awal dan setting laporan?", answer: "Tersedia fitur Import Massal Excel (.XLSX/.CSV) dan Quick Paste agar ratusan menu bisa masuk dalam hitungan detik. Khusus paket Pro Tahunan & Lifetime, tim kami juga siap membantu setup awal COA dan format struk toko Anda." }
+      ],
+      ctaTitle: "Siap Meng-Upgrade Operasional Kasir & Pembukuan Toko Anda Hari Ini?",
+      ctaSubtitle: "Mulai dengan Trial Gratis 14 Hari tanpa kartu kredit. Semua data menu dan transaksi selama trial otomatis tersimpan saat Anda upgrade ke paket Pro atau Lifetime."
+    };
+
+    let siteConfig = { ...DEFAULT_SITE_CONFIG };
+    let ownerUnlocked = false;
+    let ownerCmsTab = "licenses";
+    let licenseFilterStatus = "ALL";
+    let licenseSearchQuery = "";
+    let openFaqIndex = 0;
+    let cachedLicenses = [];
+    let ownerPollTimer = null;
+    let sb = null;
+
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {}
+
+    function showLandingToast(msg, type = "info") {
+      const container = document.getElementById("landing-toast");
+      if (!container) return;
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-500",
+        error: "bg-rose-600 text-white border-rose-500",
+        warning: "bg-amber-500 text-navy-950 border-amber-400",
+        info: "bg-navy-900 text-white border-cyanbrand-500/40"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 250);
+      }, 3600);
+    }
+
+    function openLandingModal(html, maxWidthClass = "max-w-lg") {
+      const backdrop = document.getElementById("landing-modal-backdrop");
+      const box = document.getElementById("landing-modal-box");
+      if (!backdrop || !box) return;
+      box.className = `bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full ${maxWidthClass} overflow-hidden my-auto`;
+      box.innerHTML = html;
+      backdrop.classList.remove("hidden");
+      safeRenderIcons();
+    }
+
+    function closeLandingModal() {
+      const backdrop = document.getElementById("landing-modal-backdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+      if (ownerPollTimer) {
+        clearInterval(ownerPollTimer);
+        ownerPollTimer = null;
+      }
+    }
+
+    function copyTextFallback(text, successMsg = "Berhasil disalin!") {
+      if (!text) return;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (copied) {
+        showLandingToast(successMsg, "success");
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showLandingToast(successMsg, "success")).catch(() => {});
+      }
+    }
+
+    function resolvePosAppUrl() {
+      return (siteConfig && siteConfig.posAppUrl) ? siteConfig.posAppUrl : "app.html";
+    }
+
+    function isSandboxedPreviewEnvironment() {
+      try {
+        return (
+          window.self !== window.top ||
+          window.location.protocol === "about:" ||
+          window.location.protocol === "blob:" ||
+          window.location.protocol === "srcdoc:" ||
+          !window.location.hostname
+        );
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function handleOpenPosAppLink(ev, customLicenseCode = "") {
+      if (isSandboxedPreviewEnvironment()) {
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        const codeInfo = customLicenseCode ? ` (Kode: ${customLicenseCode})` : "";
+        showLandingToast(`Mode Preview: Silakan buka tab file "app.html" di editor${codeInfo}, atau upload index.html & app.html ke satu folder hosting.`, "info");
+        return false;
+      }
+      return true;
+    }
+
+    function applySandboxLinks() {
+      const appUrl = resolvePosAppUrl();
+      const navBtn = document.getElementById("nav-open-app-btn");
+      const fsBtn = document.getElementById("sandbox-fullscreen-btn");
+      const fbBtn = document.getElementById("fallback-open-btn");
+      const iframe = document.getElementById("sandbox-iframe");
+      const fallback = document.getElementById("sandbox-fallback-banner");
+
+      if (navBtn) {
+        navBtn.href = appUrl;
+        navBtn.onclick = (e) => handleOpenPosAppLink(e);
+      }
+      if (fsBtn) fsBtn.href = appUrl;
+      if (fbBtn) fbBtn.href = appUrl;
+
+      if (isSandboxedPreviewEnvironment()) {
+        if (iframe) iframe.classList.add("hidden");
+        if (fallback) fallback.classList.remove("hidden");
+        return;
+      }
+
+      if (iframe && iframe.getAttribute("src") !== appUrl) {
+        iframe.onload = verifySandboxIframeLoaded;
+        iframe.src = appUrl;
+      }
+    }
+
+    function verifySandboxIframeLoaded() {
+      const iframe = document.getElementById("sandbox-iframe");
+      const fallback = document.getElementById("sandbox-fallback-banner");
+      if (!iframe || !fallback) return;
+      if (iframe.getAttribute("src") === "about:blank") return;
+      try {
+        const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        const docTitle = doc ? doc.title : "";
+        const bodyText = doc && doc.body ? doc.body.innerText : "";
+        if (!docTitle || docTitle.includes("Sistem Kasir Modern, Multi-Gudang") || bodyText.includes("404") || bodyText.includes("Not Found")) {
+          iframe.classList.add("hidden");
+          fallback.classList.remove("hidden");
+        }
+      } catch (e) {}
+    }
+
+    function mergeSiteConfigWithDefaults(raw) {
+      return {
+        ...DEFAULT_SITE_CONFIG,
+        ...(raw || {}),
+        statsList: Array.isArray(raw?.statsList) ? raw.statsList : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.statsList)),
+        stepsList: Array.isArray(raw?.stepsList) ? raw.stepsList : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.stepsList)),
+        featuresList: Array.isArray(raw?.featuresList) ? raw.featuresList : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.featuresList)),
+        testimonialsList: Array.isArray(raw?.testimonialsList) ? raw.testimonialsList : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.testimonialsList)),
+        faqList: Array.isArray(raw?.faqList) ? raw.faqList : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.faqList))
+      };
+    }
+
+    async function loadSiteConfig() {
+      try {
+        const local = safeStorageGet(CMS_STORAGE_KEY);
+        if (local) siteConfig = mergeSiteConfigWithDefaults(JSON.parse(local));
+      } catch (e) {}
+
+      if (sb) {
+        try {
+          const { data } = await sb.from("artur_cloud_state").select("*").eq("id", "LANDING_PAGE_CMS").maybeSingle();
+          if (data && data.state_json) {
+            siteConfig = mergeSiteConfigWithDefaults(data.state_json);
+            safeStorageSet(CMS_STORAGE_KEY, JSON.stringify(siteConfig));
+          }
+        } catch (e) {}
+      }
+      renderLandingContent();
+      applySandboxLinks();
+    }
+
+    async function persistSiteConfigToCloud() {
+      safeStorageSet(CMS_STORAGE_KEY, JSON.stringify(siteConfig));
+      if (sb) {
+        try {
+          await sb.from("artur_cloud_state").upsert([{
+            id: "LANDING_PAGE_CMS",
+            license_code: "SYSTEM_CMS",
+            updated_at: new Date().toISOString(),
+            state_json: siteConfig
+          }], { onConflict: "id" });
+        } catch (err) {}
+      }
+      renderLandingContent();
+      applySandboxLinks();
+    }
+
+    const FEATURE_COLOR_STYLES = {
+      cyan: "bg-cyanbrand-500/15 text-cyanbrand-400",
+      emerald: "bg-emerald-500/15 text-emerald-400",
+      amber: "bg-amber-500/15 text-amber-400",
+      rose: "bg-rose-500/15 text-rose-400",
+      purple: "bg-purple-500/15 text-purple-400",
+      sky: "bg-sky-500/15 text-sky-400"
+    };
+
+    function renderStatsAndSteps() {
+      const statsEl = document.getElementById("cms-stats-grid");
+      if (statsEl) {
+        statsEl.innerHTML = (siteConfig.statsList || []).map(st => `
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800/90 backdrop-blur">
+            <div class="text-lg sm:text-xl font-black font-mono text-cyanbrand-400">${st.value}</div>
+            <div class="text-[11px] text-slate-400 font-semibold mt-0.5">${st.label}</div>
+          </div>
+        `).join("");
+      }
+
+      const stepsEl = document.getElementById("cms-steps-grid");
+      if (stepsEl) {
+        stepsEl.innerHTML = (siteConfig.stepsList || []).map(stp => `
+          <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-cyanbrand-500/15 text-cyanbrand-400 font-mono font-black text-sm flex items-center justify-center">
+              ${stp.step}
+            </div>
+            <h3 class="text-base font-extrabold text-white">${stp.title}</h3>
+            <p class="text-slate-400 leading-relaxed">${stp.description}</p>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderFeaturesGrid() {
+      const gridEl = document.getElementById("cms-features-grid");
+      if (!gridEl) return;
+      const cols = String(siteConfig.featuresColumns || "3");
+      gridEl.className = cols === "2"
+        ? "grid grid-cols-1 md:grid-cols-2 gap-5 text-xs"
+        : cols === "4"
+        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-xs"
+        : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-xs";
+
+      const list = Array.isArray(siteConfig.featuresList) ? siteConfig.featuresList : DEFAULT_SITE_CONFIG.featuresList;
+      gridEl.innerHTML = list.map(item => {
+        const badgeCls = FEATURE_COLOR_STYLES[item.color] || FEATURE_COLOR_STYLES.cyan;
+        return `
+          <div class="p-6 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-cyanbrand-500/40 transition space-y-2.5">
+            <div class="w-11 h-11 rounded-2xl ${badgeCls} flex items-center justify-center">
+              <i data-lucide="${item.icon || 'sparkles'}" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-extrabold">${item.title}</h3>
+            <p class="text-slate-400 leading-relaxed">${item.description}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTestimonialsGrid() {
+      const el = document.getElementById("cms-testi-grid");
+      if (!el) return;
+      const list = Array.isArray(siteConfig.testimonialsList) ? siteConfig.testimonialsList : [];
+      el.innerHTML = list.map(t => `
+        <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center gap-1 text-amber-400">
+              <span>★★★★★</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed italic">"${t.quote}"</p>
+          </div>
+          <div class="pt-3 border-t border-slate-800/80 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-cyanbrand-500/20 text-cyanbrand-400 font-black flex items-center justify-center shrink-0">
+              ${String(t.name || "U").charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div class="font-extrabold text-white">${t.name}</div>
+              <div class="text-[11px] text-slate-400">${t.role}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleFaqItem(idx) {
+      openFaqIndex = openFaqIndex === idx ? -1 : idx;
+      renderFaqAccordion();
+      safeRenderIcons();
+    }
+
+    function renderFaqAccordion() {
+      const el = document.getElementById("cms-faq-list");
+      if (!el) return;
+      const list = Array.isArray(siteConfig.faqList) ? siteConfig.faqList : [];
+      el.innerHTML = list.map((f, idx) => {
+        const isOpen = openFaqIndex === idx;
+        return `
+          <div class="rounded-2xl bg-slate-900 border ${isOpen ? 'border-cyanbrand-500/50' : 'border-slate-800'} overflow-hidden transition">
+            <button type="button" onclick="toggleFaqItem(${idx})" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 hover:bg-slate-800/40">
+              <span class="font-extrabold text-sm text-white">${f.question}</span>
+              <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-cyanbrand-400 shrink-0"></i>
+            </button>
+            ${isOpen ? `
+              <div class="px-5 pb-4 pt-1 text-slate-300 leading-relaxed border-t border-slate-800/70">
+                ${f.answer}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLandingContent() {
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      setTxt("cms-hero-badge", siteConfig.heroBadge);
+      setTxt("cms-hero-title", siteConfig.heroTitle);
+      setTxt("cms-hero-subtitle", siteConfig.heroSubtitle);
+      renderStatsAndSteps();
+      setTxt("cms-features-heading", siteConfig.featuresHeading);
+      setTxt("cms-features-subheading", siteConfig.featuresSubheading);
+      renderFeaturesGrid();
+      setTxt("cms-pricing-heading", siteConfig.pricingHeading);
+      setTxt("cms-pricing-subheading", siteConfig.pricingSubheading);
+      setTxt("cms-title-trial", siteConfig.titleTrial);
+      setTxt("cms-title-monthly", siteConfig.titleMonthly);
+      setTxt("cms-title-pro", siteConfig.titlePro);
+      setTxt("cms-title-life", siteConfig.titleLife);
+      setTxt("cms-testi-heading", siteConfig.testiHeading);
+      setTxt("cms-testi-subheading", siteConfig.testiSubheading);
+      renderTestimonialsGrid();
+      setTxt("cms-faq-heading", siteConfig.faqHeading);
+      setTxt("cms-faq-subheading", siteConfig.faqSubheading);
+      renderFaqAccordion();
+      setTxt("cms-cta-title", siteConfig.ctaTitle);
+      setTxt("cms-cta-subtitle", siteConfig.ctaSubtitle);
+
+      const pm = document.getElementById("cms-price-monthly");
+      if (pm) pm.innerHTML = `${siteConfig.priceMonthly} <span class="text-xs font-normal text-slate-400">/ bulan</span>`;
+      const pp = document.getElementById("cms-price-pro");
+      if (pp) pp.innerHTML = `${siteConfig.pricePro} <span class="text-xs font-normal text-slate-300">/ tahun</span>`;
+      const pl = document.getElementById("cms-price-life");
+      if (pl) pl.innerHTML = `${siteConfig.priceLifetime} <span class="text-xs font-normal text-slate-400">/ selamanya</span>`;
+
+      const waHref = `https://wa.me/${siteConfig.ownerWhatsapp}`;
+      const waLink = document.getElementById("footer-wa-link");
+      if (waLink) {
+        waLink.href = waHref;
+        waLink.textContent = `WhatsApp: +${siteConfig.ownerWhatsapp}`;
+      }
+      const ctaWa = document.getElementById("cta-wa-btn");
+      if (ctaWa) ctaWa.href = waHref;
+      const aiWa = document.getElementById("artur-ai-wa-link");
+      if (aiWa) aiWa.href = waHref;
+
+      const emLink = document.getElementById("footer-email-link");
+      if (emLink) {
+        emLink.href = `mailto:${siteConfig.ownerEmail}`;
+        emLink.textContent = siteConfig.ownerEmail;
+      }
+      safeRenderIcons();
+    }
+
+    // =========================================================================
+    // LICENSE GENERATOR & CLOUD SYNC
+    // =========================================================================
+    function randomSeg(len = 4) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function normalizePlanKey(planInput) {
+      const p = String(planInput || "TRIAL").toUpperCase();
+      if (p === "TRIAL" || p === "TRIAL_14_DAYS") return "TRIAL_14_DAYS";
+      if (p === "PRO_MONTHLY") return "PRO_MONTHLY";
+      if (p === "LIFETIME") return "LIFETIME";
+      return "PRO_ANNUAL";
+    }
+
+    function generateCodeByPlan(planKey) {
+      if (planKey === "TRIAL_14_DAYS") return `ARTUR-TRIAL-${randomSeg(4)}-${randomSeg(4)}`;
+      if (planKey === "PRO_MONTHLY") return `ARTUR-PRO-M-${randomSeg(4)}-${randomSeg(4)}`;
+      if (planKey === "LIFETIME") return `ARTUR-LIFE-${randomSeg(4)}-${randomSeg(4)}`;
+      return `ARTUR-PRO-${randomSeg(4)}-${randomSeg(4)}`;
+    }
+
+    function getPlanMeta(planKey) {
+      if (planKey === "TRIAL_14_DAYS") {
+        return { label: siteConfig.titleTrial || "Trial 14 Hari", price: "Rp 0 (Gratis 14 Hari)", days: 14, isPaid: false };
+      }
+      if (planKey === "PRO_MONTHLY") {
+        return { label: siteConfig.titleMonthly || "Pro Bulanan (30 Hari)", price: siteConfig.priceMonthly || "Rp 149.000", days: 30, isPaid: true };
+      }
+      if (planKey === "LIFETIME") {
+        return { label: siteConfig.titleLife || "Lifetime Enterprise", price: siteConfig.priceLifetime || "Rp 3.490.000", days: 36500, isPaid: true };
+      }
+      return { label: siteConfig.titlePro || "Pro Tahunan (365 Hari)", price: siteConfig.pricePro || "Rp 1.490.000", days: 365, isPaid: true };
+    }
+
+    function getLocalLicenseList() {
+      try {
+        const raw = safeStorageGet(LOCAL_LICENSES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function mergeLicenseRecords(...lists) {
+      const map = new Map();
+      lists.forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          if (!item || !item.license_code) return;
+          const code = String(item.license_code).trim().toUpperCase();
+          const normalized = {
+            ...item,
+            license_code: code,
+            status: String(item.status || "TRIAL").toUpperCase(),
+            plan: normalizePlanKey(item.plan),
+            created_at: item.created_at || item.updated_at || new Date().toISOString()
+          };
+          if (!map.has(code)) {
+            map.set(code, normalized);
+          } else {
+            const prev = map.get(code);
+            const prevTime = new Date(prev.updated_at || prev.created_at || 0).getTime();
+            const currTime = new Date(normalized.updated_at || normalized.created_at || 0).getTime();
+            const isCurrMoreFinal = (normalized.status === "ACTIVE" || normalized.status === "LIFETIME") && prev.status === "PENDING_PAYMENT";
+            if (isCurrMoreFinal || currTime >= prevTime) {
+              map.set(code, { ...prev, ...normalized });
+            } else {
+              map.set(code, { ...normalized, ...prev });
+            }
+          }
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = new Date(a.created_at || 0).getTime();
+        const tb = new Date(b.created_at || 0).getTime();
+        return tb - ta;
+      });
+    }
+
+    function saveLocalLicenseLog(entry) {
+      if (!entry || !entry.license_code) return;
+      const code = String(entry.license_code).trim().toUpperCase();
+      const normalizedEntry = {
+        ...entry,
+        license_code: code,
+        status: String(entry.status || "TRIAL").toUpperCase(),
+        updated_at: new Date().toISOString(),
+        created_at: entry.created_at || new Date().toISOString()
+      };
+      const merged = mergeLicenseRecords([normalizedEntry], getLocalLicenseList());
+      safeStorageSet(LOCAL_LICENSES_KEY, JSON.stringify(merged));
+      cachedLicenses = mergeLicenseRecords(merged, cachedLicenses);
+      updateNavPendingBadge();
+    }
+
+    async function syncCloudRegistryMirror(latestRecord = null) {
+      if (!sb) return;
+      try {
+        let remoteCloudList = [];
+        const { data: existingRow } = await sb
+          .from("artur_cloud_state")
+          .select("state_json")
+          .eq("id", CLOUD_LICENSE_REGISTRY_ID)
+          .maybeSingle();
+
+        if (existingRow && existingRow.state_json && Array.isArray(existingRow.state_json.licenses)) {
+          remoteCloudList = existingRow.state_json.licenses;
+        }
+
+        const combined = mergeLicenseRecords(
+          latestRecord ? [latestRecord] : [],
+          remoteCloudList,
+          getLocalLicenseList()
+        );
+
+        safeStorageSet(LOCAL_LICENSES_KEY, JSON.stringify(combined));
+        cachedLicenses = combined;
+        updateNavPendingBadge();
+
+        await sb.from("artur_cloud_state").upsert([{
+          id: CLOUD_LICENSE_REGISTRY_ID,
+          license_code: "SYSTEM_LICENSES",
+          updated_at: new Date().toISOString(),
+          state_json: { licenses: combined.slice(0, 500) }
+        }], { onConflict: "id" });
+      } catch (e) {
+        console.warn("Cloud registry mirror sync warning:", e);
+      }
+    }
+
+    function updateNavPendingBadge() {
+      const badge = document.getElementById("nav-pending-badge");
+      if (!badge) return;
+      const pendingCount = cachedLicenses.filter(l => String(l.status || "").toUpperCase() === "PENDING_PAYMENT").length;
+      if (pendingCount > 0) {
+        badge.textContent = String(pendingCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function formatWhatsappPhone(rawPhone) {
+      let p = String(rawPhone || "").replace(/[^0-9]/g, "");
+      if (!p) return "";
+      if (p.startsWith("0")) p = "62" + p.slice(1);
+      return p;
+    }
+
+    function buildFormattedNotificationText(templateStr, rec) {
+      const planKey = normalizePlanKey(rec.plan);
+      const meta = getPlanMeta(planKey);
+      const expStr = (planKey === "LIFETIME" || String(rec.status || "").toUpperCase() === "LIFETIME")
+        ? "SEUMUR HIDUP (LIFETIME)"
+        : formatLicenseDateShort(rec.expires_at);
+      return String(templateStr || "")
+        .replace(/\{CODE\}/g, rec.license_code || "")
+        .replace(/\{PLAN\}/g, meta.label)
+        .replace(/\{PRICE\}/g, meta.price)
+        .replace(/\{OUTLET\}/g, rec.outlet_name || "Pemilik Outlet")
+        .replace(/\{EMAIL\}/g, rec.owner_email || "-")
+        .replace(/\{PHONE\}/g, rec.owner_phone || "-")
+        .replace(/\{EXPIRES\}/g, expStr);
+    }
+
+    function sendClientActiveWhatsapp(licenseCode) {
+      const rec = cachedLicenses.find(x => x.license_code === licenseCode);
+      if (!rec) return;
+      const clientWa = formatWhatsappPhone(rec.owner_phone);
+      if (!clientWa) {
+        showLandingToast("Nomor WhatsApp pelanggan tidak tersedia.", "warning");
+        return;
+      }
+      const text = buildFormattedNotificationText(siteConfig.waActiveNotifyTemplate || DEFAULT_SITE_CONFIG.waActiveNotifyTemplate, rec);
+      window.open(`https://wa.me/${clientWa}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function sendClientActiveEmail(licenseCode) {
+      const rec = cachedLicenses.find(x => x.license_code === licenseCode);
+      if (!rec || !rec.owner_email) {
+        showLandingToast("Alamat email pelanggan tidak tersedia.", "warning");
+        return;
+      }
+      const subj = buildFormattedNotificationText(siteConfig.emailActiveSubject || DEFAULT_SITE_CONFIG.emailActiveSubject, rec);
+      const body = buildFormattedNotificationText(siteConfig.emailActiveBody || DEFAULT_SITE_CONFIG.emailActiveBody, rec);
+      window.open(`mailto:${encodeURIComponent(rec.owner_email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`, "_blank");
+    }
+
+    function openTrialGeneratorModal(defaultPlan = "TRIAL") {
+      const selectedPlan = normalizePlanKey(defaultPlan);
+      openLandingModal(`
+        <div class="p-6 sm:p-7 space-y-4 text-xs">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyanbrand-500/20 text-cyanbrand-300 text-[10px] font-mono font-bold">REGISTRASI OUTLET & GENERATOR LISENSI</span>
+              <h3 class="text-lg font-black text-white mt-1">Buat Kode Lisensi ARTUR POS</h3>
+              <p class="text-slate-400 mt-0.5">Paket Trial langsung aktif 14 hari. Paket berbayar dibuat dengan status <code class="text-amber-400 font-mono">PENDING_PAYMENT</code> hingga pembayaran dikonfirmasi lunas.</p>
+            </div>
+            <button onclick="closeLandingModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <form onsubmit="submitLicenseRegistration(event)" class="space-y-3.5">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Pilih Paket Lisensi *</label>
+              <select id="modal-lic-plan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-cyanbrand-400 font-extrabold">
+                <option value="TRIAL_14_DAYS" ${selectedPlan === "TRIAL_14_DAYS" ? "selected" : ""}>Trial Gratis 14 Hari — Rp 0 (Langsung Aktif)</option>
+                <option value="PRO_MONTHLY" ${selectedPlan === "PRO_MONTHLY" ? "selected" : ""}>Pro Bulanan (30 Hari) — ${siteConfig.priceMonthly} (Status Awal: PENDING_PAYMENT)</option>
+                <option value="PRO_ANNUAL" ${selectedPlan === "PRO_ANNUAL" ? "selected" : ""}>Pro Tahunan (365 Hari) — ${siteConfig.pricePro} (Status Awal: PENDING_PAYMENT)</option>
+                <option value="LIFETIME" ${selectedPlan === "LIFETIME" ? "selected" : ""}>Lifetime Enterprise — ${siteConfig.priceLifetime} (Status Awal: PENDING_PAYMENT)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Nama Toko / Outlet *</label>
+                <input type="text" id="modal-lic-outlet" required placeholder="Contoh: Kopi Senja Surabaya" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">No. WhatsApp Pemilik *</label>
+                <input type="text" id="modal-lic-phone" required placeholder="081234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Email Pemilik Outlet *</label>
+              <input type="email" id="modal-lic-email" required placeholder="owner@outletanda.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeLandingModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-bold">Batal</button>
+              <button type="submit" id="btn-submit-lic-modal" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyanbrand-500 to-brand-500 text-navy-950 font-black shadow-lg flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Generate Kode Sekarang</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      `, "max-w-lg");
+    }
+
+    async function submitLicenseRegistration(e) {
+      e.preventDefault();
+      const planKey = normalizePlanKey(document.getElementById("modal-lic-plan").value);
+      const outletName = document.getElementById("modal-lic-outlet").value.trim();
+      const phone = document.getElementById("modal-lic-phone").value.trim();
+      const email = document.getElementById("modal-lic-email").value.trim();
+      const meta = getPlanMeta(planKey);
+      const code = generateCodeByPlan(planKey);
+
+      const initialStatus = meta.isPaid ? "PENDING_PAYMENT" : "TRIAL";
+      const nowIso = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + meta.days * 86400000).toISOString();
+
+      const btn = document.getElementById("btn-submit-lic-modal");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Mendaftarkan ke Server...";
+      }
+
+      const payload = {
+        license_code: code,
+        plan: planKey,
+        outlet_name: outletName,
+        owner_email: email,
+        owner_phone: phone,
+        status: initialStatus,
+        expires_at: expiresAt,
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+
+      saveLocalLicenseLog(payload);
+
+      if (sb) {
+        try {
+          const { error: upsertErr } = await sb.from("artur_licenses").upsert([{
+            license_code: payload.license_code,
+            plan: payload.plan,
+            outlet_name: payload.outlet_name,
+            owner_email: payload.owner_email,
+            owner_phone: payload.owner_phone,
+            status: payload.status,
+            expires_at: payload.expires_at
+          }], { onConflict: "license_code" });
+          if (upsertErr) {
+            console.warn("Supabase artur_licenses upsert warning:", upsertErr.message);
+          }
+        } catch (err) {}
+
+        await syncCloudRegistryMirror(payload);
+      }
+
+      renderLicenseReceiptModal(payload);
+    }
+
+    function renderLicenseReceiptModal(rec) {
+      const planKey = normalizePlanKey(rec.plan);
+      const meta = getPlanMeta(planKey);
+      const isPending = String(rec.status || "").toUpperCase() === "PENDING_PAYMENT";
+      const waMsg = encodeURIComponent(
+        buildFormattedNotificationText(siteConfig.waOrderTemplate || DEFAULT_SITE_CONFIG.waOrderTemplate, rec)
+      );
+      const waConfirmUrl = `https://wa.me/${siteConfig.ownerWhatsapp}?text=${waMsg}`;
+
+      openLandingModal(`
+        <div class="p-6 sm:p-7 space-y-4 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${isPending ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
+                STATUS: ${rec.status}
+              </span>
+              <h3 class="text-lg font-black text-white mt-2">
+                ${isPending ? "Pesanan Lisensi Terdaftar — Menunggu Pembayaran" : "Kode Trial 14 Hari Siap Digunakan!"}
+              </h3>
+            </div>
+            <button onclick="closeLandingModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950 border border-cyanbrand-500/40 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-bold">Kode Lisensi Anda</div>
+              <code class="text-lg sm:text-xl font-black font-mono text-cyanbrand-400 tracking-wider">${rec.license_code}</code>
+            </div>
+            <button type="button" onclick="copyTextFallback('${rec.license_code}', 'Kode ${rec.license_code} disalin!')" class="px-4 py-2 rounded-xl bg-cyanbrand-500 text-navy-950 font-black flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin Kode</span>
+            </button>
+          </div>
+
+          ${isPending ? `
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 space-y-2.5 text-slate-200">
+              <div class="font-extrabold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span>Instruksi Pembayaran & Aktivasi (Wajib Status ACTIVE)</span>
+              </div>
+              <p class="leading-relaxed text-slate-300">
+                Aplikasi <strong>ARTUR POS</strong> hanya mengizinkan aktivasi kode berbayar setelah berstatus <strong class="text-emerald-400">ACTIVE</strong>. Silakan lakukan transfer sesuai nominal paket berikut:
+              </p>
+              <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 font-mono text-[11px] space-y-1">
+                <div>Paket Dipilih : <strong class="text-white">${meta.label}</strong></div>
+                <div>Total Tagihan : <strong class="text-amber-300">${meta.price}</strong></div>
+                <div>Tujuan Bayar : <strong class="text-cyanbrand-400">${siteConfig.paymentBankInfo}</strong></div>
+                <div>Berita Transfer: <strong class="text-emerald-400">${rec.license_code}</strong></div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="${waConfirmUrl}" target="_blank" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-center flex items-center justify-center gap-1.5 shadow">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  <span>Kirim Bukti Bayar via WhatsApp Admin</span>
+                </a>
+                <button type="button" onclick="openLicenseStatusModal('${rec.license_code}')" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-300 font-bold">
+                  Cek Status Aktivasi
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 space-y-2">
+              <div class="font-extrabold text-emerald-300">Cara Mengaktifkan di Aplikasi ARTUR POS:</div>
+              <ol class="list-decimal pl-4 space-y-1 text-slate-300">
+                <li>Salin kode lisensi <strong class="font-mono text-white">${rec.license_code}</strong> di atas.</li>
+                <li>Buka aplikasi kasir <strong>ARTUR POS (app.html)</strong> dan login sebagai <strong>Owner</strong>.</li>
+                <li>Masuk ke menu <strong>Pengaturan, Print & Lisensi</strong> → tempel kode di kolom aktivasi → klik <strong>Aktivasi Kode</strong>.</li>
+              </ol>
+            </div>
+          `}
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeLandingModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 font-bold">Tutup</button>
+            <a href="${resolvePosAppUrl()}" target="_blank" onclick="return handleOpenPosAppLink(event, '${rec.license_code}')" class="px-5 py-2 rounded-xl bg-cyanbrand-500 text-navy-950 font-black flex items-center gap-1.5">
+              <span>Buka Aplikasi Kasir</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      `, "max-w-lg");
+    }
+
+    function openLicenseStatusModal(prefillCode = "") {
+      openLandingModal(`
+        <div class="p-6 sm:p-7 space-y-4 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyanbrand-500/20 text-cyanbrand-300 text-[10px] font-mono font-bold">PORTAL STATUS LISENSI</span>
+              <h3 class="text-lg font-black text-white mt-1">Cek Status Pembayaran & Masa Aktif Kode</h3>
+              <p class="text-slate-400 mt-0.5">Masukkan kode lisensi untuk memeriksa apakah status sudah berubah dari <code class="text-amber-400">PENDING_PAYMENT</code> menjadi <code class="text-emerald-400">ACTIVE</code>.</p>
+            </div>
+            <button onclick="closeLandingModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="check-lic-input" value="${prefillCode}" placeholder="ARTUR-PRO-XXXX-XXXX" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono font-bold uppercase" />
+            <button type="button" onclick="performLicenseLookup()" class="px-5 py-3 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black">Cek Status</button>
+          </div>
+
+          <div id="check-lic-result" class="hidden p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2"></div>
+        </div>
+      `, "max-w-lg");
+
+      if (prefillCode) performLicenseLookup();
+    }
+
+    async function performLicenseLookup() {
+      const code = (document.getElementById("check-lic-input")?.value || "").trim().toUpperCase();
+      const box = document.getElementById("check-lic-result");
+      if (!code || !box) return;
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="text-slate-400">Memeriksa data ke server...</div>`;
+
+      const allMerged = await fetchAllLicensesForOwner(true);
+      let found = allMerged.find(x => String(x.license_code || "").toUpperCase() === code) || null;
+
+      if (!found && sb) {
+        try {
+          const { data } = await sb.from("artur_licenses").select("*").eq("license_code", code).maybeSingle();
+          if (data) found = data;
+        } catch (e) {}
+      }
+
+      if (!found) {
+        box.innerHTML = `<div class="text-rose-400 font-bold">Kode "${code}" tidak ditemukan di database. Pastikan penulisan kode sudah benar.</div>`;
+        return;
+      }
+
+      const st = String(found.status || "").toUpperCase();
+      const isActive = st === "ACTIVE" || st === "LIFETIME" || st === "TRIAL";
+      const expStr = (found.plan === "LIFETIME" || st === "LIFETIME")
+        ? "SEUMUR HIDUP (LIFETIME)"
+        : new Date(found.expires_at).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono font-black text-cyanbrand-400 text-sm">${found.license_code}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${st}</span>
+        </div>
+        <div class="text-slate-300">Outlet: <strong>${found.outlet_name || "-"}</strong> • Paket: <strong>${found.plan}</strong></div>
+        <div class="text-slate-400">Masa Berlaku: <strong class="text-white">${expStr}</strong></div>
+        ${isActive
+          ? `<div class="pt-2 text-emerald-300 font-bold">✓ Kode sudah ACTIVE dan siap digunakan pada aplikasi kasir ARTUR POS!</div>`
+          : `<div class="pt-2 text-amber-300">Menunggu verifikasi pelunasan dari Admin. Silakan hubungi WhatsApp Admin jika sudah transfer.</div>`
+        }
+      `;
+    }
+
+    function formatLicenseDateShort(isoStr) {
+      if (!isoStr) return "-";
+      try {
+        return new Date(isoStr).toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      } catch (e) {
+        return String(isoStr);
+      }
+    }
+
+    async function fetchAllLicensesForOwner(silent = false) {
+      let remoteList = [];
+      let cloudRegistryList = [];
+      let activeTenantCodes = new Set();
+
+      if (sb) {
+        try {
+          const { data } = await sb
+            .from("artur_licenses")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (Array.isArray(data)) remoteList = data;
+        } catch (e) {}
+
+        try {
+          const { data: regRow } = await sb
+            .from("artur_cloud_state")
+            .select("state_json")
+            .eq("id", CLOUD_LICENSE_REGISTRY_ID)
+            .maybeSingle();
+          if (regRow && regRow.state_json && Array.isArray(regRow.state_json.licenses)) {
+            cloudRegistryList = regRow.state_json.licenses;
+          }
+        } catch (e) {}
+
+        try {
+          const { data: tenantRows } = await sb
+            .from("artur_cloud_state")
+            .select("id, license_code, updated_at, device_id")
+            .ilike("id", "TENANT_%");
+          if (Array.isArray(tenantRows)) {
+            tenantRows.forEach(tr => {
+              const cleanCode = String(tr.license_code || tr.id.replace(/^TENANT_/i, "")).trim().toUpperCase();
+              if (cleanCode && cleanCode !== "SYSTEM_CMS" && cleanCode !== "SYSTEM_LICENSES") {
+                activeTenantCodes.add(cleanCode);
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      const merged = mergeLicenseRecords(remoteList, cloudRegistryList, getLocalLicenseList()).map(rec => ({
+        ...rec,
+        isConnectedToPosApp: activeTenantCodes.has(String(rec.license_code || "").toUpperCase())
+      }));
+
+      activeTenantCodes.forEach(code => {
+        if (!merged.some(m => m.license_code === code)) {
+          merged.push({
+            license_code: code,
+            plan: code.startsWith("ARTUR-LIFE-") ? "LIFETIME" : code.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : code.startsWith("ARTUR-TRIAL-") ? "TRIAL_14_DAYS" : "PRO_ANNUAL",
+            outlet_name: "Outlet Terhubung via POS App",
+            owner_email: "-",
+            owner_phone: "-",
+            status: "ACTIVE",
+            expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+            created_at: new Date().toISOString(),
+            isConnectedToPosApp: true
+          });
+        }
+      });
+
+      cachedLicenses = merged;
+      safeStorageSet(LOCAL_LICENSES_KEY, JSON.stringify(cachedLicenses));
+      updateNavPendingBadge();
+      if (!silent) showLandingToast(`Sinkronisasi selesai (${cachedLicenses.length} lisensi).`, "success");
+      return cachedLicenses;
+    }
+
+    function revealAdminCmsAccess(promptLogin = true) {
+      if (ownerUnlocked) {
+        openCmsEditorModal();
+        return;
+      }
+      if (!promptLogin) return;
+
+      openLandingModal(`
+        <div class="p-6 sm:p-7 space-y-4 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold">OWNER CMS & PAYMENT GATE</span>
+              <h3 class="text-lg font-black text-white mt-1">Login Owner Panel</h3>
+              <p class="text-slate-400 mt-0.5">Masukkan PIN Owner untuk mengelola konfirmasi pembayaran lisensi & konten website.</p>
+            </div>
+            <button onclick="closeLandingModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="verifyOwnerPinSubmit(event)" class="space-y-3">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">PIN Owner (Default: 1234)</label>
+              <input type="password" id="owner-pin-input" required autofocus placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-base tracking-widest" />
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="closeLandingModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-black">Masuk Owner Panel</button>
+            </div>
+          </form>
+        </div>
+      `, "max-w-sm");
+    }
+
+    function verifyOwnerPinSubmit(e) {
+      e.preventDefault();
+      const entered = (document.getElementById("owner-pin-input")?.value || "").trim();
+      const expected = String(siteConfig.ownerPin || "1234").trim();
+      if (entered !== expected) {
+        showLandingToast("PIN Owner salah! Silakan coba lagi.", "error");
+        return;
+      }
+      ownerUnlocked = true;
+      const cmsBtn = document.getElementById("nav-cms-btn");
+      if (cmsBtn) {
+        cmsBtn.classList.remove("hidden");
+        cmsBtn.classList.add("inline-flex");
+      }
+      showLandingToast("Login Owner berhasil!", "success");
+      openCmsEditorModal();
+    }
+
+    async function confirmLicensePaymentByOwner(licenseCode) {
+      const cleanCode = String(licenseCode || "").trim().toUpperCase();
+      if (!cleanCode) return;
+      const target = cachedLicenses.find(x => x.license_code === cleanCode) || {};
+      const planKey = normalizePlanKey(target.plan || (cleanCode.startsWith("ARTUR-LIFE-") ? "LIFETIME" : cleanCode.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : "PRO_ANNUAL"));
+      const meta = getPlanMeta(planKey);
+      const newStatus = planKey === "LIFETIME" ? "LIFETIME" : "ACTIVE";
+      const newExpires = new Date(Date.now() + meta.days * 86400000).toISOString();
+      const nowIso = new Date().toISOString();
+
+      const upsertRow = {
+        license_code: cleanCode,
+        plan: planKey,
+        outlet_name: target.outlet_name || "Outlet ARTUR POS",
+        owner_email: target.owner_email || "-",
+        owner_phone: target.owner_phone || "-",
+        status: newStatus,
+        expires_at: newExpires,
+        updated_at: nowIso
+      };
+
+      if (sb) {
+        try {
+          const { error: upsertErr } = await sb
+            .from("artur_licenses")
+            .upsert([upsertRow], { onConflict: "license_code" });
+          if (upsertErr) {
+            await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
+          }
+        } catch (e) {
+          try {
+            await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
+          } catch (err2) {}
+        }
+      }
+
+      saveLocalLicenseLog({
+        ...target,
+        ...upsertRow
+      });
+      await syncCloudRegistryMirror({
+        ...target,
+        ...upsertRow
+      });
+      await fetchAllLicensesForOwner(true);
+      showLandingToast(`Lisensi ${cleanCode} dikonfirmasi ${newStatus} & tersinkron ke server!`, "success");
+      renderOwnerCmsBody();
+    }
+
+    async function updateLicenseStatusDirect(licenseCode, newStatus) {
+      const cleanCode = String(licenseCode || "").trim().toUpperCase();
+      const target = cachedLicenses.find(x => x.license_code === cleanCode);
+      if (!target) return;
+      const nowIso = new Date().toISOString();
+
+      if (sb) {
+        try {
+          await sb.from("artur_licenses").upsert([{
+            license_code: cleanCode,
+            plan: normalizePlanKey(target.plan),
+            outlet_name: target.outlet_name || "Outlet ARTUR POS",
+            owner_email: target.owner_email || "-",
+            owner_phone: target.owner_phone || "-",
+            status: newStatus,
+            expires_at: target.expires_at || new Date(Date.now() + 365 * 86400000).toISOString(),
+            updated_at: nowIso
+          }], { onConflict: "license_code" });
+        } catch (e) {}
+      }
+      saveLocalLicenseLog({ ...target, status: newStatus, updated_at: nowIso });
+      await syncCloudRegistryMirror({ ...target, status: newStatus, updated_at: nowIso });
+      await fetchAllLicensesForOwner(true);
+      showLandingToast(`Status ${cleanCode} diubah menjadi ${newStatus}.`, "info");
+      renderOwnerCmsBody();
+    }
+
+    function switchOwnerCmsTab(tabKey) {
+      ownerCmsTab = tabKey;
+      renderOwnerCmsBody();
+    }
+
+    async function openCmsEditorModal() {
+      await fetchAllLicensesForOwner(true);
+      openLandingModal(`<div id="owner-cms-container" class="p-5 sm:p-6 text-xs space-y-4 max-h-[88vh] overflow-y-auto"></div>`, "max-w-5xl");
+      renderOwnerCmsBody();
+    }
+
+    function renderOwnerCmsBody() {
+      const container = document.getElementById("owner-cms-container");
+      if (!container) return;
+
+      const tabs = [
+        { id: "licenses", label: "Lisensi & Pembayaran", icon: "key-round" },
+        { id: "general", label: "Hero, Harga & Kontak", icon: "layout-template" },
+        { id: "features", label: "Fitur Unggulan", icon: "sparkles" },
+        { id: "testimonials", label: "Testimoni", icon: "message-square-quote" },
+        { id: "faq", label: "FAQ", icon: "help-circle" },
+        { id: "notify", label: "Notifikasi WA & Email", icon: "send" }
+      ];
+
+      const navHtml = tabs.map(t => {
+        const active = ownerCmsTab === t.id;
+        return `
+          <button type="button" onclick="switchOwnerCmsTab('${t.id}')" class="px-3 py-2 rounded-xl font-extrabold flex items-center gap-1.5 transition ${active ? 'bg-amber-500 text-navy-950 shadow' : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'}">
+            <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      let bodyHtml = "";
+      if (ownerCmsTab === "licenses") {
+        const filtered = cachedLicenses.filter(item => {
+          const st = String(item.status || "").toUpperCase();
+          const matchSt = licenseFilterStatus === "ALL" || st === licenseFilterStatus;
+          const q = licenseSearchQuery.trim().toLowerCase();
+          const matchQ = !q ||
+            String(item.license_code || "").toLowerCase().includes(q) ||
+            String(item.outlet_name || "").toLowerCase().includes(q) ||
+            String(item.owner_email || "").toLowerCase().includes(q) ||
+            String(item.owner_phone || "").toLowerCase().includes(q);
+          return matchSt && matchQ;
+        });
+
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${["ALL", "PENDING_PAYMENT", "ACTIVE", "TRIAL", "LIFETIME", "SUSPENDED"].map(st => `
+                  <button type="button" onclick="licenseFilterStatus='${st}'; renderOwnerCmsBody();" class="px-2.5 py-1 rounded-lg font-bold text-[11px] ${licenseFilterStatus === st ? 'bg-cyanbrand-500 text-navy-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}">${st}</button>
+                `).join("")}
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" value="${escAttr(licenseSearchQuery)}" oninput="licenseSearchQuery=this.value; renderOwnerCmsBody();" placeholder="Cari kode / outlet / email..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs" />
+                <button type="button" onclick="fetchAllLicensesForOwner(false).then(() => renderOwnerCmsBody())" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-300 font-bold flex items-center gap-1">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Sync</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                    <th class="p-3">Kode Lisensi</th>
+                    <th class="p-3">Outlet & Kontak</th>
+                    <th class="p-3">Paket</th>
+                    <th class="p-3">Status & Masa Aktif</th>
+                    <th class="p-3 text-right">Aksi & Notifikasi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                  ${filtered.length === 0 ? `<tr><td colspan="5" class="p-6 text-center text-slate-500">Belum ada data lisensi pada filter ini.</td></tr>` : filtered.map(rec => {
+                    const st = String(rec.status || "").toUpperCase();
+                    const isPending = st === "PENDING_PAYMENT";
+                    const badgeCls = isPending
+                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                      : (st === "ACTIVE" || st === "LIFETIME" || st === "TRIAL")
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : "bg-rose-500/20 text-rose-300 border border-rose-500/40";
+                    return `
+                      <tr class="hover:bg-slate-900/60">
+                        <td class="p-3 font-mono font-bold text-cyanbrand-400">
+                          <div>${rec.license_code}</div>
+                          ${rec.isConnectedToPosApp ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px]">✓ Terhubung di POS App</span>` : ""}
+                        </td>
+                        <td class="p-3">
+                          <div class="font-bold text-white">${rec.outlet_name || "-"}</div>
+                          <div class="text-[11px] text-slate-400">${rec.owner_email || "-"} • ${rec.owner_phone || "-"}</div>
+                        </td>
+                        <td class="p-3 font-bold text-slate-200">${rec.plan}</td>
+                        <td class="p-3">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${st}</span>
+                          <div class="text-[10px] text-slate-400 mt-1">s/d ${st === "LIFETIME" ? "Selamanya" : formatLicenseDateShort(rec.expires_at)}</div>
+                        </td>
+                        <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                          ${isPending ? `<button type="button" onclick="confirmLicensePaymentByOwner('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px]">Konfirmasi Lunas</button>` : ""}
+                          <button type="button" onclick="sendClientActiveWhatsapp('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[11px]">WA Klien</button>
+                          <button type="button" onclick="sendClientActiveEmail('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-[11px]">Email</button>
+                          ${st !== "SUSPENDED" ? `<button type="button" onclick="updateLicenseStatusDirect('${rec.license_code}', 'SUSPENDED')" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 font-bold text-[10px]">Suspend</button>` : `<button type="button" onclick="confirmLicensePaymentByOwner('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-cyanbrand-500 text-navy-950 font-bold text-[10px]">Aktifkan</button>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (ownerCmsTab === "general") {
+        bodyHtml = `
+          <form onsubmit="saveGeneralCmsForm(event)" class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Badge Hero</label>
+                <input type="text" id="cms-in-badge" value="${escAttr(siteConfig.heroBadge)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">PIN Owner Panel</label>
+                <input type="text" id="cms-in-pin" value="${escAttr(siteConfig.ownerPin)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Judul Utama Hero</label>
+              <input type="text" id="cms-in-herotitle" value="${escAttr(siteConfig.heroTitle)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Subjudul Hero</label>
+              <textarea id="cms-in-herosub" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">${escAttr(siteConfig.heroSubtitle)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Harga Pro Bulanan</label>
+                <input type="text" id="cms-in-pmonthly" value="${escAttr(siteConfig.priceMonthly)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Harga Pro Tahunan</label>
+                <input type="text" id="cms-in-ppro" value="${escAttr(siteConfig.pricePro)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Harga Lifetime</label>
+                <input type="text" id="cms-in-plife" value="${escAttr(siteConfig.priceLifetime)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">WhatsApp Admin (628...)</label>
+                <input type="text" id="cms-in-wa" value="${escAttr(siteConfig.ownerWhatsapp)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Email Support</label>
+                <input type="email" id="cms-in-email" value="${escAttr(siteConfig.ownerEmail)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Rekening / QRIS Pembayaran</label>
+                <input type="text" id="cms-in-bank" value="${escAttr(siteConfig.paymentBankInfo)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyanbrand-500 text-navy-950 font-black">Simpan Pengaturan Umum</button>
+            </div>
+          </form>
+        `;
+      } else if (ownerCmsTab === "features") {
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-slate-300">Daftar Kartu Fitur Unggulan (${siteConfig.featuresList.length} item)</span>
+              <button type="button" onclick="addCmsFeatureItem()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">+ Tambah Fitur</button>
+            </div>
+            <div class="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1">
+              ${siteConfig.featuresList.map((f, idx) => `
+                <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                  <input type="text" value="${escAttr(f.icon)}" onchange="siteConfig.featuresList[${idx}].icon=this.value" placeholder="Icon Lucide" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-cyanbrand-300 font-mono" />
+                  <select onchange="siteConfig.featuresList[${idx}].color=this.value" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                    ${["cyan", "emerald", "amber", "rose", "purple", "sky"].map(c => `<option value="${c}" ${f.color === c ? "selected" : ""}>${c}</option>`).join("")}
+                  </select>
+                  <input type="text" value="${escAttr(f.title)}" onchange="siteConfig.featuresList[${idx}].title=this.value" placeholder="Judul Fitur" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold" />
+                  <input type="text" value="${escAttr(f.description)}" onchange="siteConfig.featuresList[${idx}].description=this.value" placeholder="Deskripsi" class="md:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300" />
+                  <button type="button" onclick="siteConfig.featuresList.splice(${idx}, 1); renderOwnerCmsBody();" class="md:col-span-1 py-1.5 rounded-lg bg-rose-950 text-rose-300 font-bold">Hapus</button>
+                </div>
+              `).join("")}
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="persistSiteConfigToCloud().then(() => showLandingToast('Fitur unggulan disimpan!', 'success'))" class="px-5 py-2.5 rounded-xl bg-cyanbrand-500 text-navy-950 font-black">Simpan Perubahan Fitur</button>
+            </div>
+          </div>
+        `;
+      } else if (ownerCmsTab === "testimonials") {
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-slate-300">Daftar Testimoni Pelanggan (${siteConfig.testimonialsList.length} item)</span>
+              <button type="button" onclick="addCmsTestiItem()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">+ Tambah Testimoni</button>
+            </div>
+            <div class="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1">
+              ${siteConfig.testimonialsList.map((t, idx) => `
+                <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                  <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+                    <input type="text" value="${escAttr(t.name)}" onchange="siteConfig.testimonialsList[${idx}].name=this.value" placeholder="Nama Pemilik" class="md:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold" />
+                    <input type="text" value="${escAttr(t.role)}" onchange="siteConfig.testimonialsList[${idx}].role=this.value" placeholder="Jabatan & Nama Usaha" class="md:col-span-7 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300" />
+                    <button type="button" onclick="siteConfig.testimonialsList.splice(${idx}, 1); renderOwnerCmsBody();" class="md:col-span-1 py-1.5 rounded-lg bg-rose-950 text-rose-300 font-bold">Hapus</button>
+                  </div>
+                  <textarea rows="2" onchange="siteConfig.testimonialsList[${idx}].quote=this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${escAttr(t.quote)}</textarea>
+                </div>
+              `).join("")}
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="persistSiteConfigToCloud().then(() => showLandingToast('Testimoni disimpan!', 'success'))" class="px-5 py-2.5 rounded-xl bg-cyanbrand-500 text-navy-950 font-black">Simpan Testimoni</button>
+            </div>
+          </div>
+        `;
+      } else if (ownerCmsTab === "faq") {
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-slate-300">Daftar Pertanyaan FAQ (${siteConfig.faqList.length} item)</span>
+              <button type="button" onclick="addCmsFaqItem()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">+ Tambah FAQ</button>
+            </div>
+            <div class="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1">
+              ${siteConfig.faqList.map((f, idx) => `
+                <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                  <div class="flex gap-2">
+                    <input type="text" value="${escAttr(f.question)}" onchange="siteConfig.faqList[${idx}].question=this.value" placeholder="Pertanyaan" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold" />
+                    <button type="button" onclick="siteConfig.faqList.splice(${idx}, 1); renderOwnerCmsBody();" class="px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 font-bold">Hapus</button>
+                  </div>
+                  <textarea rows="2" onchange="siteConfig.faqList[${idx}].answer=this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${escAttr(f.answer)}</textarea>
+                </div>
+              `).join("")}
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="persistSiteConfigToCloud().then(() => showLandingToast('FAQ disimpan!', 'success'))" class="px-5 py-2.5 rounded-xl bg-cyanbrand-500 text-navy-950 font-black">Simpan FAQ</button>
+            </div>
+          </div>
+        `;
+      } else if (ownerCmsTab === "notify") {
+        bodyHtml = `
+          <form onsubmit="saveNotifyTemplatesForm(event)" class="space-y-3">
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+              Variabel otomatis: <code class="text-cyanbrand-400">{CODE}</code>, <code class="text-cyanbrand-400">{PLAN}</code>, <code class="text-cyanbrand-400">{PRICE}</code>, <code class="text-cyanbrand-400">{OUTLET}</code>, <code class="text-cyanbrand-400">{EXPIRES}</code>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Template Konfirmasi Pesanan ke WA Admin</label>
+              <textarea id="cms-in-waorder" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">${escAttr(siteConfig.waOrderTemplate)}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Template Notifikasi Aktivasi Berhasil ke WA Pelanggan</label>
+              <textarea id="cms-in-waactive" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">${escAttr(siteConfig.waActiveNotifyTemplate)}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Subjek Email Aktivasi</label>
+              <input type="text" id="cms-in-emailsubj" value="${escAttr(siteConfig.emailActiveSubject)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Isi Email Aktivasi</label>
+              <textarea id="cms-in-emailbody" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">${escAttr(siteConfig.emailActiveBody)}</textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyanbrand-500 text-navy-950 font-black">Simpan Template Notifikasi</button>
+            </div>
+          </form>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">OWNER CMS & PAYMENT APPROVAL</span>
+            <h3 class="text-lg font-black text-white mt-0.5">Panel Kontrol Website & Lisensi ARTUR POS</h3>
+          </div>
+          <button onclick="closeLandingModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">${navHtml}</div>
+        <div>${bodyHtml}</div>
+      `;
+      safeRenderIcons();
+    }
+
+    async function saveGeneralCmsForm(e) {
+      e.preventDefault();
+      siteConfig.heroBadge = document.getElementById("cms-in-badge").value.trim();
+      siteConfig.ownerPin = document.getElementById("cms-in-pin").value.trim() || "1234";
+      siteConfig.heroTitle = document.getElementById("cms-in-herotitle").value.trim();
+      siteConfig.heroSubtitle = document.getElementById("cms-in-herosub").value.trim();
+      siteConfig.priceMonthly = document.getElementById("cms-in-pmonthly").value.trim();
+      siteConfig.pricePro = document.getElementById("cms-in-ppro").value.trim();
+      siteConfig.priceLifetime = document.getElementById("cms-in-plife").value.trim();
+      siteConfig.ownerWhatsapp = formatWhatsappPhone(document.getElementById("cms-in-wa").value.trim());
+      siteConfig.ownerEmail = document.getElementById("cms-in-email").value.trim();
+      siteConfig.paymentBankInfo = document.getElementById("cms-in-bank").value.trim();
+      await persistSiteConfigToCloud();
+      showLandingToast("Pengaturan umum website berhasil disimpan!", "success");
+    }
+
+    async function saveNotifyTemplatesForm(e) {
+      e.preventDefault();
+      siteConfig.waOrderTemplate = document.getElementById("cms-in-waorder").value;
+      siteConfig.waActiveNotifyTemplate = document.getElementById("cms-in-waactive").value;
+      siteConfig.emailActiveSubject = document.getElementById("cms-in-emailsubj").value;
+      siteConfig.emailActiveBody = document.getElementById("cms-in-emailbody").value;
+      await persistSiteConfigToCloud();
+      showLandingToast("Template notifikasi WA & Email berhasil disimpan!", "success");
+    }
+
+    function addCmsFeatureItem() {
+      siteConfig.featuresList.push({ id: "feat-" + Date.now(), icon: "sparkles", color: "cyan", title: "Fitur Baru", description: "Deskripsi singkat keunggulan fitur." });
+      renderOwnerCmsBody();
+    }
+
+    function addCmsTestiItem() {
+      siteConfig.testimonialsList.push({ id: "tst-" + Date.now(), name: "Nama Pemilik Usaha", role: "Owner Cafe / Toko", quote: "Pengalaman menggunakan ARTUR POS sangat membantu operasional toko." });
+      renderOwnerCmsBody();
+    }
+
+    function addCmsFaqItem() {
+      siteConfig.faqList.push({ id: "faq-" + Date.now(), question: "Pertanyaan baru seputar ARTUR POS?", answer: "Jawaban lengkap untuk calon pelanggan." });
+      renderOwnerCmsBody();
+    }
+
+    // DEVICE VIEWPORT SWITCHER & MOBILE NAVIGATION DRAWER
+    let currentDeviceMode = "desktop";
+
+    function toggleMobileNavDrawer(forceState) {
+      const drawer = document.getElementById("mobile-nav-drawer");
+      if (!drawer) return;
+      if (typeof forceState === "boolean") {
+        drawer.classList.toggle("hidden", !forceState);
+      } else {
+        drawer.classList.toggle("hidden");
+      }
+      safeRenderIcons();
+    }
+
+    function switchDevicePreviewMode(mode) {
+      currentDeviceMode = mode;
+      const stage = document.getElementById("device-sim-stage");
+      const bezel = document.getElementById("device-sim-bezel");
+      const simIframe = document.getElementById("device-sim-iframe");
+      const dimLabel = document.getElementById("device-dimension-label");
+      const bezelTitle = document.getElementById("bezel-device-title");
+
+      const activeCls = "px-3 py-1.5 rounded-lg font-extrabold flex items-center gap-1.5 bg-cyanbrand-500 text-navy-950 shadow transition";
+      const idleCls = "px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 text-slate-300 hover:text-white transition";
+
+      const bDesk = document.getElementById("btn-view-desktop");
+      const bTab = document.getElementById("btn-view-tablet");
+      const bMob = document.getElementById("btn-view-mobile");
+      if (bDesk) bDesk.className = mode === "desktop" ? activeCls : idleCls;
+      if (bTab) bTab.className = mode === "tablet" ? activeCls : idleCls;
+      if (bMob) bMob.className = mode === "mobile" ? activeCls : idleCls;
+
+      if (mode === "desktop") {
+        document.body.classList.remove("device-sim-active");
+        if (stage) stage.classList.add("hidden");
+        if (dimLabel) dimLabel.textContent = "Desktop Fullscreen (100%)";
+        return;
+      }
+
+      const targetWidth = mode === "tablet" ? "768px" : "390px";
+      const labelText = mode === "tablet" ? "Tablet View (768px)" : "Mobile View (390px)";
+      if (dimLabel) dimLabel.textContent = labelText;
+      if (bezelTitle) bezelTitle.textContent = labelText;
+      if (bezel) bezel.style.width = targetWidth;
+
+      if (simIframe) {
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const clonedToolbar = cloneDoc.querySelector("#device-preview-toolbar");
+        const clonedStage = cloneDoc.querySelector("#device-sim-stage");
+        const clonedNavbar = cloneDoc.querySelector("#main-site-navbar");
+        const clonedBody = cloneDoc.querySelector("body");
+        if (clonedToolbar) clonedToolbar.remove();
+        if (clonedStage) clonedStage.remove();
+        if (clonedBody) clonedBody.classList.remove("device-sim-active");
+        if (clonedNavbar) {
+          clonedNavbar.classList.remove("top-[49px]");
+          clonedNavbar.classList.add("top-0");
+        }
+        simIframe.srcdoc = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      }
+
+      document.body.classList.add("device-sim-active");
+      if (stage) stage.classList.remove("hidden");
+      safeRenderIcons();
+    }
+
+    // =========================================================================
+    // LOGIKA AI CUSTOMER SUPPORT WIDGET (RAKA — ARTUR POS AI)
+    // =========================================================================
+    let arturAiHistory = [];
+    let arturAiGenerating = false;
+    let arturAiOpen = false;
+
+    function buildArturWebsiteSystemInstruction() {
+      const waNum = siteConfig.ownerWhatsapp || "6287726978535";
+      return `
+Kamu adalah Raka, Product Specialist & Customer Support resmi dari ARTUR POS di website utama.
+Tugasmu membantu pengunjung website (pemilik UMKM Ritel, Minimarket, Toko Kelontong, Kafe, Restoran, dan calon pembeli) memahami cara kerja ARTUR POS dan mendorong mereka mencoba Trial Gratis 14 Hari atau memilih paket berbayar.
+
+GAYA BAHASA:
+- Ramah, hangat, sopan, natural seperti konsultan bisnis manusia (bukan robot kaku).
+- Panggil pengguna dengan "Kak".
+- Jelaskan istilah teknis dengan bahasa sederhana yang mudah dipahami orang awam.
+
+PENGETAHUAN UTAMA ARTUR POS:
+1. Aplikasi Kasir (POS), Multi-Gudang, dan Akuntansi ERP standar PSAK berbasis web modern (bisa dijalankan di Laptop, PC, Tablet Android/iPad, maupun HP tanpa mesin kasir mahal).
+2. Dual-Mode Industri:
+   - Mode Ritel (Toko, Minimarket, Butik): HPP Perpetual PSAK 14, PPN 11%, tanpa Service Charge.
+   - Mode F&B (Kafe, Restoran, Bakery): Pemisahan Bahan Baku dapur/bar, potong stok otomatis berbasis Resep BOM (Bill of Materials), PB1 10%, Service Charge, Nomor Antrian, dan Tiket Dapur/Barista.
+3. Offline-First & Cloud Sync 2 Arah: Internet mati tetap bisa transaksi & cetak struk; otomatis sinkron ke Cloud saat internet kembali normal.
+4. Scan HP (Wireless Barcode Scanner): Kamera HP biasa bisa di-scan ke layar kasir PC untuk jadi barcode scanner nirkabel.
+5. Akuntansi Otomatis PSAK & SOP Guard: Penjualan, retur, Petty Cash, Terima PO, dan Settlement QRIS/EDC beserta potongan MDR otomatis membentuk jurnal Debit = Kredit dan Laporan Laba Rugi (PDF & Excel). Dilengkapi SOP Guard anti jual rugi & anti selisih kas.
+6. Printer Thermal 58mm & 80mm: Mendukung USB/Browser Print, Bluetooth, LAN IP Port 9100, dan Serial COM.
+7. Daftar Paket & Harga Resmi Saat Ini:
+   - ${siteConfig.titleTrial || "Trial Starter"}: Rp 0 (Gratis 14 Hari, langsung aktif setelah generate kode di website).
+   - ${siteConfig.titleMonthly || "Pro Bulanan"}: ${siteConfig.priceMonthly || "Rp 149.000"} / bulan.
+   - ${siteConfig.titlePro || "Pro Tahunan"}: ${siteConfig.pricePro || "Rp 1.490.000"} / tahun (Hemat 2 bulan).
+   - ${siteConfig.titleLife || "Lifetime Enterprise"}: ${siteConfig.priceLifetime || "Rp 3.490.000"} (1x bayar selamanya).
+   - Catatan aktivasi paket berbayar: Setelah daftar di website, status awal kode adalah PENDING_PAYMENT. Setelah transfer ke ${siteConfig.paymentBankInfo || "rekening resmi ARTUR POS"} dan dikonfirmasi Admin menjadi ACTIVE, kode siap dipakai di aplikasi kasir.
+8. Kontak Admin Manusia: WhatsApp resmi Customer Support ARTUR POS di +${waNum} (https://wa.me/${waNum}). Arahkan ke WhatsApp ini jika pengguna siap order, konfirmasi transfer, atau butuh bantuan teknis khusus.
+`;
+    }
+
+    function toggleArturAiWidget(forceState) {
+      const win = document.getElementById("artur-ai-window");
+      const inp = document.getElementById("artur-ai-input");
+      if (!win) return;
+      arturAiOpen = typeof forceState === "boolean" ? forceState : !arturAiOpen;
+      if (arturAiOpen) {
+        win.classList.remove("hidden");
+        if (inp) inp.focus();
+      } else {
+        win.classList.add("hidden");
+      }
+      safeRenderIcons();
+    }
+
+    function autoResizeArturAiTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 96) + "px";
+    }
+
+    function handleArturAiKeyDown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleArturAiSubmit(e);
+      }
+    }
+
+    function formatArturAiText(raw) {
+      let safe = String(raw || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+      safe = safe.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+      safe = safe.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-cyanbrand-400 underline hover:text-cyanbrand-300 break-all">$1</a>'
+      );
+      safe = safe.replace(/\n/g, "<br>");
+      return safe;
+    }
+
+    function appendArturAiBubble(role, text) {
+      const box = document.getElementById("artur-ai-messages");
+      if (!box) return;
+      const div = document.createElement("div");
+      if (role === "user") {
+        div.className = "flex items-start justify-end gap-2";
+        div.innerHTML = `
+          <div class="bg-gradient-to-r from-cyanbrand-500 to-brand-500 text-navy-950 font-semibold rounded-2xl rounded-tr-sm px-3.5 py-2.5 leading-relaxed max-w-[85%] shadow">
+            ${formatArturAiText(text)}
+          </div>
+        `;
+      } else {
+        div.className = "flex items-start gap-2.5";
+        div.innerHTML = `
+          <div class="w-7 h-7 rounded-xl bg-cyanbrand-500/20 border border-cyanbrand-500/40 flex items-center justify-center text-[11px] font-black text-cyanbrand-300 shrink-0 mt-0.5">
+            R
+          </div>
+          <div class="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 leading-relaxed max-w-[85%]">
+            ${formatArturAiText(text)}
+          </div>
+        `;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+                       
+    async function fetchArturAiReply(contents) {
+      const apiKey = "AQ.Ab8RN6KIyN6CVs-dhsUpst61rQcbASCDamFnxmSbE5ophuPSjg";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents,
+        systemInstruction: { parts: [{ text: buildArturWebsiteSystemInstruction() }] },
+        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+      };
+
+      const maxRetries = 5;
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return txt;
+          throw new Error("Empty response");
+        } catch (err) {
+          if (i === maxRetries - 1) {
+            const waNum = siteConfig.ownerWhatsapp || "6287726978535";
+            return `Maaf Kak, koneksi ke asisten AI sedang sibuk. Untuk respon cepat langsung dengan tim kami, silakan chat WhatsApp Admin ARTUR POS di **+${waNum}** (https://wa.me/${waNum}) ya!`;
+          }
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function sendQuickArturAiPrompt(text) {
+      if (!arturAiOpen) toggleArturAiWidget(true);
+      await processArturAiMessage(text);
+    }
+
+    async function processArturAiMessage(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text || arturAiGenerating) return;
+
+      const inp = document.getElementById("artur-ai-input");
+      const btn = document.getElementById("artur-ai-send-btn");
+      const typing = document.getElementById("artur-ai-typing");
+      const box = document.getElementById("artur-ai-messages");
+
+      arturAiGenerating = true;
+      if (btn) btn.disabled = true;
+      if (inp) {
+        inp.value = "";
+        inp.style.height = "auto";
+      }
+
+      appendArturAiBubble("user", text);
+      arturAiHistory.push({ role: "user", parts: [{ text }] });
+
+      if (typing) typing.classList.remove("hidden");
+      if (box) box.scrollTop = box.scrollHeight;
+
+      const reply = await fetchArturAiReply(arturAiHistory);
+
+      if (typing) typing.classList.add("hidden");
+      appendArturAiBubble("model", reply);
+      arturAiHistory.push({ role: "model", parts: [{ text: reply }] });
+
+      arturAiGenerating = false;
+      if (btn) btn.disabled = false;
+      if (inp) inp.focus();
+    }
+
+    function handleArturAiSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("artur-ai-input");
+      if (inp) processArturAiMessage(inp.value);
+    }
+
+    function resetArturAiChat() {
+      if (arturAiGenerating) return;
+      arturAiHistory = [];
+      const box = document.getElementById("artur-ai-messages");
+      if (box) {
+        box.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-cyanbrand-500/20 border border-cyanbrand-500/40 flex items-center justify-center text-[11px] font-black text-cyanbrand-300 shrink-0 mt-0.5">
+              R
+            </div>
+            <div class="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 leading-relaxed max-w-[85%]">
+              Percakapan baru dimulai! 👋 Silakan tanyakan apa saja seputar fitur <strong>ARTUR POS</strong> atau paket lisensi, Kak.
+            </div>
+          </div>
+        `;
+      }
+      showLandingToast("Percakapan AI di-reset.", "info");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.self !== window.top) {
+        const tb = document.getElementById("device-preview-toolbar");
+        const nb = document.getElementById("main-site-navbar");
+        if (tb) tb.classList.add("hidden");
+        if (nb) {
+          nb.classList.remove("top-[49px]");
+          nb.classList.add("top-0");
+        }
+      }
+      loadSiteConfig();
+      fetchAllLicensesForOwner(true);
+      safeRenderIcons();
+    });
+  </script>
+</body>
+</html>
