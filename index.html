@@ -429,10 +429,13 @@
           </div>
           <div>
             <h3 class="font-extrabold text-white text-xs sm:text-sm leading-tight">Raka — ARTUR POS AI</h3>
-            <p class="text-[10px] text-cyanbrand-300 font-mono">Product Specialist • Online 24/7</p>
+            <p id="artur-ai-mode-badge" class="text-[10px] text-cyanbrand-300 font-mono">Product Specialist • Online 24/7</p>
           </div>
         </div>
         <div class="flex items-center gap-1">
+          <button type="button" onclick="openArturAiKeyModal()" title="Atur API Key AI (Opsional)" class="text-[10px] font-bold bg-cyanbrand-500/20 hover:bg-cyanbrand-500/30 text-cyanbrand-300 px-2 py-1 rounded-lg border border-cyanbrand-500/40 transition">
+            🔑 Key
+          </button>
           <button type="button" onclick="resetArturAiChat()" title="Percakapan Baru" class="text-[10px] font-bold bg-slate-900/70 hover:bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700 transition">
             Reset
           </button>
@@ -513,6 +516,25 @@
       </span>
       <span class="text-xs tracking-tight">Tanya AI ARTUR POS</span>
     </button>
+  </div>
+
+  <!-- Modal Pengaturan API Key AI (Opsional) -->
+  <div id="artur-ai-key-modal" class="hidden fixed inset-0 z-[125] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-cyanbrand-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">🔑 Pengaturan API Key AI (Opsional)</h3>
+        <button type="button" onclick="closeArturAiKeyModal()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Tanpa API Key pun <strong>Raka AI tetap menjawab otomatis</strong> seluruh pertanyaan fitur, harga, dan cara daftar. Untuk AI generatif online gratis, masukkan key <strong>OpenRouter (sk-or-v1-...)</strong>.
+      </p>
+      <input type="password" id="artur-ai-key-input" placeholder="Tempel sk-or-v1-... di sini (opsional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyanbrand-500">
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="clearArturWebsiteAiKey()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">Reset ke Lokal</button>
+        <button type="button" onclick="closeArturAiKeyModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Batal</button>
+        <button type="button" onclick="saveArturWebsiteAiKey()" class="px-4 py-2 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 text-xs font-black">Simpan Key</button>
+      </div>
+    </div>
   </div>
 
   <!-- JAVASCRIPT -->
@@ -2027,12 +2049,84 @@
       safeRenderIcons();
     }
 
-    // =========================================================================
+  // =========================================================================
     // LOGIKA AI CUSTOMER SUPPORT WIDGET (RAKA — ARTUR POS AI)
     // =========================================================================
     let arturAiHistory = [];
     let arturAiGenerating = false;
     let arturAiOpen = false;
+
+    function getArturWebsiteAiKey() {
+      return (safeStorageGet("ARTUR_GEMINI_API_KEY") || "").trim();
+    }
+
+    function updateArturWebsiteAiBadge() {
+      const badge = document.getElementById("artur-ai-mode-badge");
+      if (!badge) return;
+      const k = getArturWebsiteAiKey();
+      if (k.startsWith("sk-or-")) {
+        badge.textContent = "Product Specialist • OpenRouter AI";
+      } else {
+        badge.textContent = "Product Specialist • Online 24/7";
+      }
+    }
+
+    function openArturAiKeyModal() {
+      const modal = document.getElementById("artur-ai-key-modal");
+      const inp = document.getElementById("artur-ai-key-input");
+      if (!modal || !inp) return;
+      inp.value = getArturWebsiteAiKey();
+      modal.classList.remove("hidden");
+      inp.focus();
+    }
+
+    function closeArturAiKeyModal() {
+      document.getElementById("artur-ai-key-modal")?.classList.add("hidden");
+    }
+
+    function saveArturWebsiteAiKey() {
+      const inp = document.getElementById("artur-ai-key-input");
+      const clean = String(inp?.value || "").trim();
+      safeStorageSet("ARTUR_GEMINI_API_KEY", clean);
+      updateArturWebsiteAiBadge();
+      closeArturAiKeyModal();
+      showLandingToast(clean ? "API Key AI disimpan!" : "Beralih ke Mode Konsultan Lokal.", "success");
+    }
+
+    function clearArturWebsiteAiKey() {
+      safeStorageSet("ARTUR_GEMINI_API_KEY", "");
+      const inp = document.getElementById("artur-ai-key-input");
+      if (inp) inp.value = "";
+      updateArturWebsiteAiBadge();
+      closeArturAiKeyModal();
+      showLandingToast("Direset ke Mode Konsultan Lokal.", "info");
+    }
+
+    function getArturWebsiteSmartReply(query) {
+      const q = String(query || "").toLowerCase();
+      const waNum = siteConfig.ownerWhatsapp || "6287726978535";
+
+      if (q.includes("internet") || q.includes("mati") || q.includes("offline") || q.includes("sinyal")) {
+        return "Tenang Kak! **ARTUR POS tetap berjalan lancar 100% meskipun sinyal internet mati.**\n\nKarena memakai teknologi **Offline-First**, kasir tetap bisa mencatat transaksi, scan barcode, dan cetak struk tanpa hambatan. Begitu internet kembali menyala, seluruh data transaksi & stok otomatis tersinkronisasi ke Cloud.";
+      }
+      if (q.includes("bom") || q.includes("resep") || q.includes("kafe") || q.includes("cafe") || q.includes("bahan") || q.includes("stok") || q.includes("kopi") || q.includes("resto")) {
+        return "Untuk usaha **Kafe, Resto, & Bakery**, ARTUR POS punya **Mode F&B dengan Resep BOM (Bill of Materials)** Kak:\n• Setiap menu jual bisa diatur takaran bahan bakunya (misal: *18gr Biji Kopi, 120ml Susu UHT, 1 Cup*).\n• Setiap kali menu terjual di kasir, **stok bahan baku otomatis terpotong** dan **HPP per porsi** langsung terhitung akurat.\n• Sudah mendukung tiket dapur/barista & nomor antrian otomatis.";
+      }
+      if (q.includes("harga") || q.includes("paket") || q.includes("lisensi") || q.includes("biaya") || q.includes("trial") || q.includes("lifetime") || q.includes("bulanan") || q.includes("tahunan")) {
+        return `Berikut daftar paket resmi **ARTUR POS** saat ini, Kak:\n1. **${siteConfig.titleTrial || "Trial Starter"}:** **Rp 0 (Gratis 14 Hari)** — langsung aktif setelah generate kode di website ini.\n2. **${siteConfig.titleMonthly || "Pro Bulanan"}:** **${siteConfig.priceMonthly || "Rp 149.000"}** / bulan.\n3. **${siteConfig.titlePro || "Pro Tahunan"}:** **${siteConfig.pricePro || "Rp 1.490.000"}** / tahun *(Hemat 2 bulan)*.\n4. **${siteConfig.titleLife || "Lifetime Enterprise"}:** **${siteConfig.priceLifetime || "Rp 3.490.000"}** *(1x bayar selamanya tanpa biaya bulanan)*.\n\nKakak bisa klik tombol **Generate Kode Trial Gratis 14 Hari** di atas untuk langsung mencoba!`;
+      }
+      if (q.includes("printer") || q.includes("thermal") || q.includes("struk") || q.includes("scanner") || q.includes("barcode") || q.includes("hp")) {
+        return "**ARTUR POS** mendukung seluruh **printer thermal 58mm & 80mm** (koneksi USB, Bluetooth, LAN/Wi-Fi IP Port 9100, dan Serial COM).\n\nUntuk barcode scanner, mendukung scanner USB/Bluetooth maupun fitur **Scan HP** (kamera HP biasa langsung jadi scanner barcode nirkabel tanpa beli alat tambahan).";
+      }
+      if (q.includes("daftar") || q.includes("cara") || q.includes("mulai") || q.includes("bayar") || q.includes("aktivasi")) {
+        return "Cara mulainya mudah sekali Kak:\n1. Klik tombol **Generate Kode Trial Gratis 14 Hari** (atau pilih paket berbayar di bagian Harga).\n2. Isi Nama Outlet, WhatsApp, dan Email untuk mendapatkan **Kode Lisensi**.\n3. Buka aplikasi kasir (**Buka Kasir**), masuk ke **Pengaturan, Print & Lisensi**, lalu tempel kode tersebut.\n\nButuh bantuan langsung dari admin kami? Chat WhatsApp di **+" + waNum + "** (https://wa.me/" + waNum + ").";
+      }
+      if (q.includes("akuntansi") || q.includes("jurnal") || q.includes("laporan") || q.includes("laba") || q.includes("rugi") || q.includes("psak")) {
+        return "Setiap transaksi penjualan, retur, pengeluaran Petty Cash, hingga pencairan QRIS/EDC beserta potongan MDR bank **otomatis membentuk Jurnal Akuntansi (Debit = Kredit)** standar PSAK dan langsung menghasilkan **Laporan Laba Rugi (P&L)** siap export ke PDF & Excel, Kak!";
+      }
+
+      return `Halo Kak! Saya **Raka** dari **ARTUR POS** siap membantu menjelaskan:\n• **Cara kerja Offline-First & Cloud Sync**\n• **Fitur Kasir Ritel & Resep BOM Kafe/Resto**\n• **Dukungan Printer Thermal 58/80mm & Scan HP**\n• **Rincian Harga Paket (Trial 14 Hari, Bulanan, Tahunan & Lifetime)**\n\nAtau konsultasi langsung via WhatsApp Admin kami di **+${waNum}** (https://wa.me/${waNum}).`;
+    }
 
     function buildArturWebsiteSystemInstruction() {
       const waNum = siteConfig.ownerWhatsapp || "6287726978535";
@@ -2069,6 +2163,7 @@ PENGETAHUAN UTAMA ARTUR POS:
       const inp = document.getElementById("artur-ai-input");
       if (!win) return;
       arturAiOpen = typeof forceState === "boolean" ? forceState : !arturAiOpen;
+      updateArturWebsiteAiBadge();
       if (arturAiOpen) {
         win.classList.remove("hidden");
         if (inp) inp.focus();
@@ -2130,39 +2225,47 @@ PENGETAHUAN UTAMA ARTUR POS:
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
-                       
-    async function fetchArturAiReply(contents) {
-      const apiKey = "AQ.Ab8RN6KIyN6CVs-dhsUpst61rQcbASCDamFnxmSbE5ophuPSjg";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const payload = {
-        contents,
-        systemInstruction: { parts: [{ text: buildArturWebsiteSystemInstruction() }] },
-        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
-      };
 
-      const maxRetries = 5;
-      let delay = 1000;
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (txt) return txt;
-          throw new Error("Empty response");
-        } catch (err) {
-          if (i === maxRetries - 1) {
-            const waNum = siteConfig.ownerWhatsapp || "6287726978535";
-            return `Maaf Kak, koneksi ke asisten AI sedang sibuk. Untuk respon cepat langsung dengan tim kami, silakan chat WhatsApp Admin ARTUR POS di **+${waNum}** (https://wa.me/${waNum}) ya!`;
-          }
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-        }
+    async function fetchArturAiReply(contents) {
+      const lastUserMsg = contents?.[contents.length - 1]?.parts?.[0]?.text || "";
+      const apiKey = getArturWebsiteAiKey();
+
+      // Jika belum diisi OpenRouter API Key -> gunakan Smart Product Specialist (100% gratis & tanpa error)
+      if (!apiKey || !apiKey.startsWith("sk-or-")) {
+        await new Promise(r => setTimeout(r, 350));
+        return getArturWebsiteSmartReply(lastUserMsg);
       }
+
+      try {
+        const orMessages = [
+          { role: "system", content: buildArturWebsiteSystemInstruction() },
+          ...contents.map(m => ({
+            role: m.role === "model" ? "assistant" : "user",
+            content: m.parts?.[0]?.text || ""
+          }))
+        ];
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`,
+            "HTTP-Referer": window.location.origin || "https://arturpos.app",
+            "X-Title": "ARTUR POS Website"
+          },
+          body: JSON.stringify({
+            model: "openrouter/free",
+            messages: orMessages,
+            temperature: 0.6,
+            max_tokens: 700
+          })
+        });
+        const data = await res.json();
+        const txt = data?.choices?.[0]?.message?.content;
+        if (res.ok && txt) return txt;
+      } catch (err) {}
+
+      // Fallback otomatis jika kuota OpenRouter habis atau koneksi terganggu
+      return getArturWebsiteSmartReply(lastUserMsg);
     }
 
     async function sendQuickArturAiPrompt(text) {
