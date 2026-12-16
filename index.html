@@ -597,6 +597,11 @@
     // SINKRON DENGAN DATABASE SUPABASE ARTUR POS (pos-fnb-addons.js & app.html)
     const SUPABASE_URL = "https://hzhvldpfzivjkkffzayl.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6aHZsZHBmeml2amtrZmZ6YXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNzM0ODIsImV4cCI6MjA5MTk0OTQ4Mn0.3R0s6s91X7V-9k-3N7lW0p_f2j5k_p9q3m6z8x2w4v0";
+
+    // LEGACY SUPABASE PROJECT (Tempat seluruh lisensi lama sebelum migrasi Hybrid tersimpan)
+    const LEGACY_SUPABASE_URL = "https://ygsdvtllgxcikvqkfqts.supabase.co";
+    const LEGACY_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlnc2R2dGxsZ3hjaWt2cWtmcXRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2MDIwNzAsImV4cCI6MjA5MDE3ODA3MH0.6N6e6x91X7V-9k-3N7lW0p_f2j5k_p9q3m6z8x2w4v0";
+
     const CMS_STORAGE_KEY = "ARTUR_LANDING_CMS_V4";
     const LOCAL_LICENSES_KEY = "ARTUR_OWNER_LICENSES_LOG_V2";
     const CLOUD_LICENSE_REGISTRY_ID = "ARTUR_LICENSE_REGISTRY_BACKUP";
@@ -687,14 +692,25 @@
     let licenseSearchQuery = "";
     let openFaqIndex = 0;
     let cachedLicenses = [];
+    let isSyncingLicenses = false;
     let ownerPollTimer = null;
     let sb = null;
+    let sbLegacy = null;
 
     try {
       if (window.supabase && typeof window.supabase.createClient === "function") {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        sbLegacy = window.supabase.createClient(LEGACY_SUPABASE_URL, LEGACY_SUPABASE_KEY);
       }
     } catch (e) {}
+
+    // Timeout helper agar network lambat tidak pernah membuat UI freeze/delay lama
+    function withNetworkTimeout(promise, ms = 4500) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("NETWORK_TIMEOUT")), ms))
+      ]);
+    }
 
     function showLandingToast(msg, type = "info") {
       const container = document.getElementById("landing-toast");
@@ -841,33 +857,42 @@
         if (local) siteConfig = mergeSiteConfigWithDefaults(JSON.parse(local));
       } catch (e) {}
 
+      renderLandingContent();
+      applySandboxLinks();
+
       if (sb) {
         try {
-          const { data } = await sb.from("artur_cloud_state").select("*").eq("id", "LANDING_PAGE_CMS").maybeSingle();
+          const { data } = await withNetworkTimeout(
+            sb.from("artur_cloud_state").select("*").eq("id", "LANDING_PAGE_CMS").maybeSingle(),
+            4500
+          );
           if (data && data.state_json) {
             siteConfig = mergeSiteConfigWithDefaults(data.state_json);
             safeStorageSet(CMS_STORAGE_KEY, JSON.stringify(siteConfig));
+            renderLandingContent();
+            applySandboxLinks();
           }
         } catch (e) {}
       }
-      renderLandingContent();
-      applySandboxLinks();
     }
 
     async function persistSiteConfigToCloud() {
       safeStorageSet(CMS_STORAGE_KEY, JSON.stringify(siteConfig));
-      if (sb) {
-        try {
-          await sb.from("artur_cloud_state").upsert([{
-            id: "LANDING_PAGE_CMS",
-            license_code: "SYSTEM_CMS",
-            updated_at: new Date().toISOString(),
-            state_json: siteConfig
-          }], { onConflict: "id" });
-        } catch (err) {}
-      }
       renderLandingContent();
       applySandboxLinks();
+      if (sb) {
+        try {
+          await withNetworkTimeout(
+            sb.from("artur_cloud_state").upsert([{
+              id: "LANDING_PAGE_CMS",
+              license_code: "SYSTEM_CMS",
+              updated_at: new Date().toISOString(),
+              state_json: siteConfig
+            }], { onConflict: "id" }),
+            4500
+          );
+        } catch (err) {}
+      }
     }
 
     const FEATURE_COLOR_STYLES = {
@@ -1036,7 +1061,7 @@
     }
 
     // =========================================================================
-    // LICENSE GENERATOR & CLOUD SYNC (TERMASUK SKEMA HYBRID ARTUR-HYB-)
+    // LICENSE GENERATOR & CLOUD SYNC (INSTAN + PARALLEL CLOUD SYNC)
     // =========================================================================
     function randomSeg(len = 4) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1163,11 +1188,13 @@
       if (!sb) return;
       try {
         let remoteCloudList = [];
-        const { data: existingRow } = await sb
-          .from("artur_cloud_state")
-          .select("state_json")
-          .eq("id", CLOUD_LICENSE_REGISTRY_ID)
-          .maybeSingle();
+        const { data: existingRow } = await withNetworkTimeout(
+          sb.from("artur_cloud_state")
+            .select("state_json")
+            .eq("id", CLOUD_LICENSE_REGISTRY_ID)
+            .maybeSingle(),
+          4000
+        );
 
         if (existingRow && existingRow.state_json && Array.isArray(existingRow.state_json.licenses)) {
           remoteCloudList = existingRow.state_json.licenses;
@@ -1183,12 +1210,28 @@
         cachedLicenses = combined;
         updateNavPendingBadge();
 
-        await sb.from("artur_cloud_state").upsert([{
-          id: CLOUD_LICENSE_REGISTRY_ID,
-          license_code: "SYSTEM_LICENSES",
-          updated_at: new Date().toISOString(),
-          state_json: { licenses: combined.slice(0, 500) }
-        }], { onConflict: "id" });
+        await withNetworkTimeout(
+          sb.from("artur_cloud_state").upsert([{
+            id: CLOUD_LICENSE_REGISTRY_ID,
+            license_code: "SYSTEM_LICENSES",
+            updated_at: new Date().toISOString(),
+            state_json: { licenses: combined.slice(0, 500) }
+          }], { onConflict: "id" }),
+          4000
+        );
+
+        // Mirror juga ke Supabase Legacy agar tetap sinkron 2 arah
+        if (sbLegacy) {
+          withNetworkTimeout(
+            sbLegacy.from("artur_cloud_state").upsert([{
+              id: CLOUD_LICENSE_REGISTRY_ID,
+              license_code: "SYSTEM_LICENSES",
+              updated_at: new Date().toISOString(),
+              state_json: { licenses: combined.slice(0, 500) }
+            }], { onConflict: "id" }),
+            4000
+          ).catch(() => {});
+        }
       } catch (e) {
         console.warn("Cloud registry mirror sync warning:", e);
       }
@@ -1348,39 +1391,46 @@
       };
 
       saveLocalLicenseLog(payload);
+      // Tampilkan struk lisensi secara instan tanpa menahan user bila koneksi lambat
+      renderLicenseReceiptModal(payload);
 
       if (sb) {
-        try {
-          const { error: upsertErr } = await sb.from("artur_licenses").upsert([{
-            license_code: payload.license_code,
-            plan: payload.plan,
-            module_tier: payload.module_tier,
-            allow_hybrid: payload.allow_hybrid,
-            outlet_name: payload.outlet_name,
-            owner_email: payload.owner_email,
-            owner_phone: payload.owner_phone,
-            status: payload.status,
-            expires_at: payload.expires_at
-          }], { onConflict: "license_code" });
+        (async () => {
+          try {
+            const { error: upsertErr } = await withNetworkTimeout(
+              sb.from("artur_licenses").upsert([{
+                license_code: payload.license_code,
+                plan: payload.plan,
+                module_tier: payload.module_tier,
+                allow_hybrid: payload.allow_hybrid,
+                outlet_name: payload.outlet_name,
+                owner_email: payload.owner_email,
+                owner_phone: payload.owner_phone,
+                status: payload.status,
+                expires_at: payload.expires_at
+              }], { onConflict: "license_code" }),
+              4500
+            );
 
-          if (upsertErr) {
-            // Fallback jika skema tabel lama belum memiliki kolom module_tier/allow_hybrid
-            await sb.from("artur_licenses").upsert([{
-              license_code: payload.license_code,
-              plan: payload.plan,
-              outlet_name: payload.outlet_name,
-              owner_email: payload.owner_email,
-              owner_phone: payload.owner_phone,
-              status: payload.status,
-              expires_at: payload.expires_at
-            }], { onConflict: "license_code" });
-          }
-        } catch (err) {}
+            if (upsertErr) {
+              await withNetworkTimeout(
+                sb.from("artur_licenses").upsert([{
+                  license_code: payload.license_code,
+                  plan: payload.plan,
+                  outlet_name: payload.outlet_name,
+                  owner_email: payload.owner_email,
+                  owner_phone: payload.owner_phone,
+                  status: payload.status,
+                  expires_at: payload.expires_at
+                }], { onConflict: "license_code" }),
+                4500
+              );
+            }
+          } catch (err) {}
 
-        await syncCloudRegistryMirror(payload);
+          await syncCloudRegistryMirror(payload);
+        })();
       }
-
-      renderLicenseReceiptModal(payload);
     }
 
     function renderLicenseReceiptModal(rec) {
@@ -1501,7 +1551,20 @@
 
       if (!found && sb) {
         try {
-          const { data } = await sb.from("artur_licenses").select("*").eq("license_code", code).maybeSingle();
+          const { data } = await withNetworkTimeout(
+            sb.from("artur_licenses").select("*").eq("license_code", code).maybeSingle(),
+            4000
+          );
+          if (data) found = data;
+        } catch (e) {}
+      }
+
+      if (!found && sbLegacy) {
+        try {
+          const { data } = await withNetworkTimeout(
+            sbLegacy.from("artur_licenses").select("*").eq("license_code", code).maybeSingle(),
+            4000
+          );
           if (data) found = data;
         } catch (e) {}
       }
@@ -1545,48 +1608,90 @@
       }
     }
 
+    // OPTIMASI KECEPATAN + PEMULIHAN OTOMATIS LISENSI DARI DATABASE LAMA (LEGACY) & BARU
     async function fetchAllLicensesForOwner(silent = false) {
+      isSyncingLicenses = true;
+      const syncIndicator = document.getElementById("owner-sync-indicator");
+      if (syncIndicator) syncIndicator.classList.remove("hidden");
+
       let remoteList = [];
       let cloudRegistryList = [];
+      let legacyRemoteList = [];
+      let legacyRegistryList = [];
       let activeTenantCodes = new Set();
 
+      const queries = [];
+
       if (sb) {
-        try {
-          const { data } = await sb
-            .from("artur_licenses")
-            .select("*")
-            .order("created_at", { ascending: false });
-          if (Array.isArray(data)) remoteList = data;
-        } catch (e) {}
-
-        try {
-          const { data: regRow } = await sb
-            .from("artur_cloud_state")
-            .select("state_json")
-            .eq("id", CLOUD_LICENSE_REGISTRY_ID)
-            .maybeSingle();
-          if (regRow && regRow.state_json && Array.isArray(regRow.state_json.licenses)) {
-            cloudRegistryList = regRow.state_json.licenses;
-          }
-        } catch (e) {}
-
-        try {
-          const { data: tenantRows } = await sb
-            .from("artur_cloud_state")
-            .select("id, license_code, updated_at, device_id")
-            .ilike("id", "TENANT_%");
-          if (Array.isArray(tenantRows)) {
-            tenantRows.forEach(tr => {
-              const cleanCode = String(tr.license_code || tr.id.replace(/^TENANT_/i, "")).trim().toUpperCase();
-              if (cleanCode && cleanCode !== "SYSTEM_CMS" && cleanCode !== "SYSTEM_LICENSES") {
-                activeTenantCodes.add(cleanCode);
-              }
-            });
-          }
-        } catch (e) {}
+        queries.push(
+          withNetworkTimeout(sb.from("artur_licenses").select("*").order("created_at", { ascending: false }), 4500),
+          withNetworkTimeout(sb.from("artur_cloud_state").select("state_json").eq("id", CLOUD_LICENSE_REGISTRY_ID).maybeSingle(), 4500),
+          withNetworkTimeout(sb.from("artur_cloud_state").select("id, license_code, updated_at, device_id").ilike("id", "TENANT_%"), 4500)
+        );
+      } else {
+        queries.push(Promise.resolve(null), Promise.resolve(null), Promise.resolve(null));
       }
 
-      const merged = mergeLicenseRecords(remoteList, cloudRegistryList, getLocalLicenseList()).map(rec => ({
+      if (sbLegacy) {
+        queries.push(
+          withNetworkTimeout(sbLegacy.from("artur_licenses").select("*").order("created_at", { ascending: false }), 4500),
+          withNetworkTimeout(sbLegacy.from("artur_cloud_state").select("state_json").eq("id", CLOUD_LICENSE_REGISTRY_ID).maybeSingle(), 4500),
+          withNetworkTimeout(sbLegacy.from("artur_cloud_state").select("id, license_code, updated_at, device_id").ilike("id", "TENANT_%"), 4500)
+        );
+      }
+
+      const results = await Promise.allSettled(queries);
+
+      // 1. Hasil dari Supabase Utama (Baru)
+      if (results[0]?.status === "fulfilled" && Array.isArray(results[0].value?.data)) {
+        remoteList = results[0].value.data;
+      }
+      if (results[1]?.status === "fulfilled" && Array.isArray(results[1].value?.data?.state_json?.licenses)) {
+        cloudRegistryList = results[1].value.data.state_json.licenses;
+      }
+      if (results[2]?.status === "fulfilled" && Array.isArray(results[2].value?.data)) {
+        results[2].value.data.forEach(tr => {
+          const cleanCode = String(tr.license_code || tr.id.replace(/^TENANT_/i, "")).trim().toUpperCase();
+          if (cleanCode && cleanCode !== "SYSTEM_CMS" && cleanCode !== "SYSTEM_LICENSES") {
+            activeTenantCodes.add(cleanCode);
+          }
+        });
+      }
+
+      // 2. Hasil dari Supabase Lama (Legacy — memulihkan seluruh lisensi sebelumnya)
+      if (results[3]?.status === "fulfilled" && Array.isArray(results[3].value?.data)) {
+        legacyRemoteList = results[3].value.data;
+      }
+      if (results[4]?.status === "fulfilled" && Array.isArray(results[4].value?.data?.state_json?.licenses)) {
+        legacyRegistryList = results[4].value.data.state_json.licenses;
+      }
+      if (results[5]?.status === "fulfilled" && Array.isArray(results[5].value?.data)) {
+        results[5].value.data.forEach(tr => {
+          const cleanCode = String(tr.license_code || tr.id.replace(/^TENANT_/i, "")).trim().toUpperCase();
+          if (cleanCode && cleanCode !== "SYSTEM_CMS" && cleanCode !== "SYSTEM_LICENSES") {
+            activeTenantCodes.add(cleanCode);
+          }
+        });
+      }
+
+      // Cek juga cadangan localStorage lama jika ada
+      let legacyLocalList = [];
+      try {
+        const oldRaw = safeStorageGet("ARTUR_OWNER_LICENSES_LOG_V1");
+        if (oldRaw) {
+          const parsedOld = JSON.parse(oldRaw);
+          if (Array.isArray(parsedOld)) legacyLocalList = parsedOld;
+        }
+      } catch (e) {}
+
+      const merged = mergeLicenseRecords(
+        remoteList,
+        cloudRegistryList,
+        legacyRemoteList,
+        legacyRegistryList,
+        getLocalLicenseList(),
+        legacyLocalList
+      ).map(rec => ({
         ...rec,
         isConnectedToPosApp: activeTenantCodes.has(String(rec.license_code || "").toUpperCase())
       }));
@@ -1610,7 +1715,33 @@
       cachedLicenses = merged;
       safeStorageSet(LOCAL_LICENSES_KEY, JSON.stringify(cachedLicenses));
       updateNavPendingBadge();
-      if (!silent) showLandingToast(`Sinkronisasi selesai (${cachedLicenses.length} lisensi).`, "success");
+      isSyncingLicenses = false;
+
+      // Auto-migrasi: Jika ditemukan lisensi lama yang belum masuk ke Supabase baru, salin otomatis di latar belakang
+      const existingNewCodes = new Set(remoteList.map(r => String(r.license_code || "").toUpperCase()));
+      const missingInNewDb = merged.filter(m => !existingNewCodes.has(m.license_code));
+      if (sb && missingInNewDb.length > 0) {
+        (async () => {
+          try {
+            const rowsToMigrate = missingInNewDb.map(m => ({
+              license_code: m.license_code,
+              plan: normalizePlanKey(m.plan),
+              outlet_name: m.outlet_name || "Outlet ARTUR POS",
+              owner_email: m.owner_email || "-",
+              owner_phone: m.owner_phone || "-",
+              status: String(m.status || "ACTIVE").toUpperCase(),
+              expires_at: m.expires_at || new Date(Date.now() + 365 * 86400000).toISOString()
+            }));
+            await withNetworkTimeout(
+              sb.from("artur_licenses").upsert(rowsToMigrate, { onConflict: "license_code" }),
+              5000
+            );
+            await syncCloudRegistryMirror();
+          } catch (e) {}
+        })();
+      }
+
+      if (!silent) showLandingToast(`Sinkronisasi selesai (${cachedLicenses.length} lisensi dipulihkan).`, "success");
       return cachedLicenses;
     }
 
@@ -1663,6 +1794,7 @@
       openCmsEditorModal();
     }
 
+    // OPTIMISTIC UI: Update status secara instan tanpa menunggu jaringan lama
     async function confirmLicensePaymentByOwner(licenseCode) {
       const cleanCode = String(licenseCode || "").trim().toUpperCase();
       if (!cleanCode) return;
@@ -1695,44 +1827,45 @@
         updated_at: nowIso
       };
 
-      if (sb) {
-        try {
-          const { error: upsertErr } = await sb
-            .from("artur_licenses")
-            .upsert([upsertRow], { onConflict: "license_code" });
-          if (upsertErr) {
-            const { error: fallbackErr } = await sb.from("artur_licenses").upsert([{
-              license_code: upsertRow.license_code,
-              plan: upsertRow.plan,
-              outlet_name: upsertRow.outlet_name,
-              owner_email: upsertRow.owner_email,
-              owner_phone: upsertRow.owner_phone,
-              status: upsertRow.status,
-              expires_at: upsertRow.expires_at,
-              updated_at: upsertRow.updated_at
-            }], { onConflict: "license_code" });
-            if (fallbackErr) {
-              await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
-            }
-          }
-        } catch (e) {
-          try {
-            await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
-          } catch (err2) {}
-        }
-      }
-
-      saveLocalLicenseLog({
-        ...target,
-        ...upsertRow
-      });
-      await syncCloudRegistryMirror({
-        ...target,
-        ...upsertRow
-      });
-      await fetchAllLicensesForOwner(true);
-      showLandingToast(`Lisensi ${cleanCode} dikonfirmasi ${newStatus} & tersinkron ke server!`, "success");
+      // 1. Update lokal & render UI langsung dalam 0ms!
+      saveLocalLicenseLog({ ...target, ...upsertRow });
       renderOwnerCmsBody();
+      showLandingToast(`Lisensi ${cleanCode} dikonfirmasi ${newStatus}!`, "success");
+
+      // 2. Sinkronisasi ke Supabase di latar belakang
+      if (sb) {
+        (async () => {
+          try {
+            const { error: upsertErr } = await withNetworkTimeout(
+              sb.from("artur_licenses").upsert([upsertRow], { onConflict: "license_code" }),
+              4500
+            );
+            if (upsertErr) {
+              const { error: fallbackErr } = await withNetworkTimeout(
+                sb.from("artur_licenses").upsert([{
+                  license_code: upsertRow.license_code,
+                  plan: upsertRow.plan,
+                  outlet_name: upsertRow.outlet_name,
+                  owner_email: upsertRow.owner_email,
+                  owner_phone: upsertRow.owner_phone,
+                  status: upsertRow.status,
+                  expires_at: upsertRow.expires_at,
+                  updated_at: upsertRow.updated_at
+                }], { onConflict: "license_code" }),
+                4500
+              );
+              if (fallbackErr) {
+                await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
+              }
+            }
+          } catch (e) {
+            try {
+              await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
+            } catch (err2) {}
+          }
+          await syncCloudRegistryMirror({ ...target, ...upsertRow });
+        })();
+      }
     }
 
     async function updateLicenseStatusDirect(licenseCode, newStatus) {
@@ -1741,25 +1874,152 @@
       if (!target) return;
       const nowIso = new Date().toISOString();
 
-      if (sb) {
-        try {
-          await sb.from("artur_licenses").upsert([{
-            license_code: cleanCode,
-            plan: normalizePlanKey(target.plan),
-            outlet_name: target.outlet_name || "Outlet ARTUR POS",
-            owner_email: target.owner_email || "-",
-            owner_phone: target.owner_phone || "-",
-            status: newStatus,
-            expires_at: target.expires_at || new Date(Date.now() + 365 * 86400000).toISOString(),
-            updated_at: nowIso
-          }], { onConflict: "license_code" });
-        } catch (e) {}
-      }
       saveLocalLicenseLog({ ...target, status: newStatus, updated_at: nowIso });
-      await syncCloudRegistryMirror({ ...target, status: newStatus, updated_at: nowIso });
-      await fetchAllLicensesForOwner(true);
-      showLandingToast(`Status ${cleanCode} diubah menjadi ${newStatus}.`, "info");
       renderOwnerCmsBody();
+      showLandingToast(`Status ${cleanCode} diubah menjadi ${newStatus}.`, "info");
+
+      if (sb) {
+        (async () => {
+          try {
+            await withNetworkTimeout(
+              sb.from("artur_licenses").upsert([{
+                license_code: cleanCode,
+                plan: normalizePlanKey(target.plan),
+                outlet_name: target.outlet_name || "Outlet ARTUR POS",
+                owner_email: target.owner_email || "-",
+                owner_phone: target.owner_phone || "-",
+                status: newStatus,
+                expires_at: target.expires_at || new Date(Date.now() + 365 * 86400000).toISOString(),
+                updated_at: nowIso
+              }], { onConflict: "license_code" }),
+              4500
+            );
+          } catch (e) {}
+          await syncCloudRegistryMirror({ ...target, status: newStatus, updated_at: nowIso });
+        })();
+      }
+    }
+
+    // KONTROL TAMBAHAN OWNER: Perpanjang Masa Aktif (+30 / +365 Hari / Lifetime)
+    async function extendLicenseDuration(licenseCode, extraDays) {
+      const cleanCode = String(licenseCode || "").trim().toUpperCase();
+      const target = cachedLicenses.find(x => x.license_code === cleanCode);
+      if (!target) return;
+
+      const baseMs = Math.max(Date.now(), new Date(target.expires_at || Date.now()).getTime());
+      const newExpires = new Date(baseMs + extraDays * 86400000).toISOString();
+      const newStatus = extraDays >= 36500 ? "LIFETIME" : "ACTIVE";
+      const newPlan = extraDays >= 36500 ? "LIFETIME" : normalizePlanKey(target.plan);
+      const nowIso = new Date().toISOString();
+
+      const updatedRec = {
+        ...target,
+        plan: newPlan,
+        status: newStatus,
+        expires_at: newExpires,
+        updated_at: nowIso
+      };
+
+      saveLocalLicenseLog(updatedRec);
+      renderOwnerCmsBody();
+      showLandingToast(
+        extraDays >= 36500
+          ? `Lisensi ${cleanCode} di-upgrade menjadi LIFETIME!`
+          : `Masa aktif ${cleanCode} diperpanjang +${extraDays} hari!`,
+        "success"
+      );
+
+      if (sb) {
+        (async () => {
+          try {
+            await withNetworkTimeout(
+              sb.from("artur_licenses").upsert([{
+                license_code: cleanCode,
+                plan: newPlan,
+                outlet_name: updatedRec.outlet_name || "Outlet ARTUR POS",
+                owner_email: updatedRec.owner_email || "-",
+                owner_phone: updatedRec.owner_phone || "-",
+                status: newStatus,
+                expires_at: newExpires,
+                updated_at: nowIso
+              }], { onConflict: "license_code" }),
+              4500
+            );
+          } catch (e) {}
+          await syncCloudRegistryMirror(updatedRec);
+        })();
+      }
+    }
+
+    // KONTROL TAMBAHAN OWNER: Ubah Paket Lisensi (Standard <-> Hybrid <-> Lifetime)
+    async function changeLicensePlanByOwner(licenseCode, newPlanInput) {
+      const cleanCode = String(licenseCode || "").trim().toUpperCase();
+      const target = cachedLicenses.find(x => x.license_code === cleanCode);
+      if (!target) return;
+
+      const planKey = normalizePlanKey(newPlanInput);
+      const meta = getPlanMeta(planKey);
+      const nowIso = new Date().toISOString();
+      const updatedRec = {
+        ...target,
+        plan: planKey,
+        module_tier: meta.moduleTier,
+        allow_hybrid: meta.allowHybrid,
+        status: planKey === "LIFETIME" ? "LIFETIME" : (target.status === "PENDING_PAYMENT" ? "PENDING_PAYMENT" : "ACTIVE"),
+        expires_at: planKey === "LIFETIME" ? new Date(Date.now() + 36500 * 86400000).toISOString() : target.expires_at,
+        updated_at: nowIso
+      };
+
+      saveLocalLicenseLog(updatedRec);
+      renderOwnerCmsBody();
+      showLandingToast(`Paket ${cleanCode} diubah menjadi ${planKey}.`, "success");
+
+      if (sb) {
+        (async () => {
+          try {
+            await withNetworkTimeout(
+              sb.from("artur_licenses").upsert([{
+                license_code: cleanCode,
+                plan: planKey,
+                module_tier: meta.moduleTier,
+                allow_hybrid: meta.allowHybrid,
+                outlet_name: updatedRec.outlet_name || "Outlet ARTUR POS",
+                owner_email: updatedRec.owner_email || "-",
+                owner_phone: updatedRec.owner_phone || "-",
+                status: updatedRec.status,
+                expires_at: updatedRec.expires_at,
+                updated_at: nowIso
+              }], { onConflict: "license_code" }),
+              4500
+            );
+          } catch (e) {}
+          await syncCloudRegistryMirror(updatedRec);
+        })();
+      }
+    }
+
+    // KONTROL TAMBAHAN OWNER: Hapus / Cabut Lisensi dari Daftar
+    async function deleteLicenseByOwner(licenseCode) {
+      const cleanCode = String(licenseCode || "").trim().toUpperCase();
+      if (!cleanCode) return;
+
+      cachedLicenses = cachedLicenses.filter(x => x.license_code !== cleanCode);
+      safeStorageSet(LOCAL_LICENSES_KEY, JSON.stringify(cachedLicenses));
+      updateNavPendingBadge();
+      renderOwnerCmsBody();
+      showLandingToast(`Lisensi ${cleanCode} dihapus dari daftar.`, "warning");
+
+      if (sb) {
+        (async () => {
+          try {
+            await withNetworkTimeout(
+              sb.from("artur_licenses").delete().eq("license_code", cleanCode),
+              4500
+            );
+          } catch (e) {}
+          await syncCloudRegistryMirror();
+        })();
+      }
     }
 
     function switchOwnerCmsTab(tabKey) {
@@ -1767,10 +2027,20 @@
       renderOwnerCmsBody();
     }
 
-    async function openCmsEditorModal() {
-      await fetchAllLicensesForOwner(true);
+    // BUKA OWNER PANEL INSTAN (0ms dari cache lokal, lalu refresh cloud di background)
+    function openCmsEditorModal() {
+      if (cachedLicenses.length === 0) {
+        cachedLicenses = getLocalLicenseList();
+      }
       openLandingModal(`<div id="owner-cms-container" class="p-5 sm:p-6 text-xs space-y-4 max-h-[88vh] overflow-y-auto"></div>`, "max-w-5xl");
       renderOwnerCmsBody();
+
+      // Sinkronisasi latar belakang tanpa memblokir tampilan modal
+      fetchAllLicensesForOwner(true).then(() => {
+        if (document.getElementById("owner-cms-container")) {
+          renderOwnerCmsBody();
+        }
+      });
     }
 
     function renderOwnerCmsBody() {
@@ -1818,10 +2088,14 @@
                   <button type="button" onclick="licenseFilterStatus='${st}'; renderOwnerCmsBody();" class="px-2.5 py-1 rounded-lg font-bold text-[11px] ${licenseFilterStatus === st ? 'bg-cyanbrand-500 text-navy-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}">${st}</button>
                 `).join("")}
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <input type="text" value="${escAttr(licenseSearchQuery)}" oninput="licenseSearchQuery=this.value; renderOwnerCmsBody();" placeholder="Cari kode / outlet / email..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs" />
+                <button type="button" onclick="openTrialGeneratorModal('HYBRID_ANNUAL')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Buat Kode Baru</span>
+                </button>
                 <button type="button" onclick="fetchAllLicensesForOwner(false).then(() => renderOwnerCmsBody())" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-300 font-bold flex items-center gap-1">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${isSyncingLicenses ? 'animate-spin' : ''}"></i>
                   <span>Sync</span>
                 </button>
               </div>
@@ -1833,9 +2107,9 @@
                   <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                     <th class="p-3">Kode Lisensi</th>
                     <th class="p-3">Outlet & Kontak</th>
-                    <th class="p-3">Paket</th>
+                    <th class="p-3">Paket (Ubah)</th>
                     <th class="p-3">Status & Masa Aktif</th>
-                    <th class="p-3 text-right">Aksi & Notifikasi</th>
+                    <th class="p-3 text-right">Kontrol Lisensi & Notifikasi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/80">
@@ -1851,23 +2125,45 @@
                     return `
                       <tr class="hover:bg-slate-900/60">
                         <td class="p-3 font-mono font-bold text-cyanbrand-400">
-                          <div>${rec.license_code}</div>
+                          <div class="flex items-center gap-1.5">
+                            <span>${rec.license_code}</span>
+                            <button type="button" onclick="copyTextFallback('${rec.license_code}', 'Kode disalin!')" title="Salin Kode" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">
+                              <i data-lucide="copy" class="w-3 h-3"></i>
+                            </button>
+                          </div>
                           ${rec.isConnectedToPosApp ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px]">✓ Terhubung di POS App</span>` : ""}
                         </td>
                         <td class="p-3">
                           <div class="font-bold text-white">${rec.outlet_name || "-"}</div>
                           <div class="text-[11px] text-slate-400">${rec.owner_email || "-"} • ${rec.owner_phone || "-"}</div>
                         </td>
-                        <td class="p-3 font-bold ${isHybrid ? 'text-amber-300' : 'text-slate-200'}">${rec.plan}</td>
+                        <td class="p-3">
+                          <select onchange="changeLicensePlanByOwner('${rec.license_code}', this.value)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold ${isHybrid ? 'text-amber-300' : 'text-slate-200'}">
+                            <option value="TRIAL_14_DAYS" ${rec.plan === "TRIAL_14_DAYS" ? "selected" : ""}>TRIAL_14_DAYS</option>
+                            <option value="PRO_MONTHLY" ${rec.plan === "PRO_MONTHLY" ? "selected" : ""}>PRO_MONTHLY</option>
+                            <option value="PRO_ANNUAL" ${rec.plan === "PRO_ANNUAL" ? "selected" : ""}>PRO_ANNUAL</option>
+                            <option value="HYBRID_MONTHLY" ${rec.plan === "HYBRID_MONTHLY" ? "selected" : ""}>⚡ HYBRID_MONTHLY</option>
+                            <option value="HYBRID_ANNUAL" ${rec.plan === "HYBRID_ANNUAL" ? "selected" : ""}>⚡ HYBRID_ANNUAL</option>
+                            <option value="LIFETIME" ${rec.plan === "LIFETIME" ? "selected" : ""}>LIFETIME</option>
+                          </select>
+                        </td>
                         <td class="p-3">
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${st}</span>
                           <div class="text-[10px] text-slate-400 mt-1">s/d ${st === "LIFETIME" ? "Selamanya" : formatLicenseDateShort(rec.expires_at)}</div>
                         </td>
-                        <td class="p-3 text-right space-x-1 whitespace-nowrap">
-                          ${isPending ? `<button type="button" onclick="confirmLicensePaymentByOwner('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px]">Konfirmasi Lunas</button>` : ""}
-                          <button type="button" onclick="sendClientActiveWhatsapp('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[11px]">WA Klien</button>
-                          <button type="button" onclick="sendClientActiveEmail('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-[11px]">Email</button>
-                          ${st !== "SUSPENDED" ? `<button type="button" onclick="updateLicenseStatusDirect('${rec.license_code}', 'SUSPENDED')" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 font-bold text-[10px]">Suspend</button>` : `<button type="button" onclick="confirmLicensePaymentByOwner('${rec.license_code}')" class="px-2.5 py-1.5 rounded-lg bg-cyanbrand-500 text-navy-950 font-bold text-[10px]">Aktifkan</button>`}
+                        <td class="p-3 text-right space-y-1">
+                          <div class="flex flex-wrap justify-end gap-1">
+                            ${isPending ? `<button type="button" onclick="confirmLicensePaymentByOwner('${rec.license_code}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px]">✓ Konfirmasi Lunas</button>` : ""}
+                            <button type="button" onclick="extendLicenseDuration('${rec.license_code}', 30)" title="Tambah 30 Hari" class="px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-800 text-sky-300 font-bold text-[10px]">+30 Hr</button>
+                            <button type="button" onclick="extendLicenseDuration('${rec.license_code}', 365)" title="Tambah 365 Hari" class="px-2 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-800 text-cyan-300 font-bold text-[10px]">+1 Thn</button>
+                            <button type="button" onclick="sendClientActiveWhatsapp('${rec.license_code}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[10px]">WA</button>
+                            <button type="button" onclick="sendClientActiveEmail('${rec.license_code}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-[10px]">Email</button>
+                            ${st !== "SUSPENDED"
+                              ? `<button type="button" onclick="updateLicenseStatusDirect('${rec.license_code}', 'SUSPENDED')" class="px-2 py-1 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 font-bold text-[10px]">Suspend</button>`
+                              : `<button type="button" onclick="confirmLicensePaymentByOwner('${rec.license_code}')" class="px-2 py-1 rounded-lg bg-cyanbrand-500 text-navy-950 font-bold text-[10px]">Aktifkan</button>`
+                            }
+                            <button type="button" onclick="deleteLicenseByOwner('${rec.license_code}')" title="Hapus Kode" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 font-bold text-[10px]">Hapus</button>
+                          </div>
                         </td>
                       </tr>
                     `;
@@ -2039,7 +2335,10 @@
       container.innerHTML = `
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
           <div>
-            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">OWNER CMS & PAYMENT APPROVAL</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">OWNER CMS & PAYMENT APPROVAL</span>
+              <span id="owner-sync-indicator" class="${isSyncingLicenses ? '' : 'hidden'} text-[10px] text-cyanbrand-400 font-mono">● Menyinkronkan Cloud...</span>
+            </div>
             <h3 class="text-lg font-black text-white mt-0.5">Panel Kontrol Website & Lisensi ARTUR POS</h3>
           </div>
           <button onclick="closeLandingModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -2453,6 +2752,8 @@ PENGETAHUAN UTAMA ARTUR POS:
           nb.classList.add("top-0");
         }
       }
+      cachedLicenses = getLocalLicenseList();
+      updateNavPendingBadge();
       loadSiteConfig();
       fetchAllLicensesForOwner(true);
       safeRenderIcons();
