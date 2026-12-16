@@ -123,13 +123,13 @@
             <span class="text-white">Artur</span> <span class="text-cyanbrand-400">POS</span>
           </div>
           <div class="text-[9px] sm:text-[10px] text-slate-400 font-mono">RETAIL, CAFE & ERP SYSTEM</div>
-        </div>
-      </a>
-
-      <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-slate-300">
+      <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-xs font-bold text-slate-300">
         <a href="#fitur" class="hover:text-cyanbrand-400 transition">Fitur</a>
         <a href="#cara-kerja" class="hover:text-cyanbrand-400 transition">Cara Kerja</a>
         <a href="#sandbox" class="hover:text-cyanbrand-400 transition">Live Demo</a>
+        <a href="#harga" onclick="openTrialGeneratorModal('HYBRID_ANNUAL')" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 transition flex items-center gap-1">
+          <span>⚡ Paket Hybrid</span>
+        </a>
         <a href="#harga" class="hover:text-cyanbrand-400 transition">Harga</a>
         <a href="#testimoni" class="hover:text-cyanbrand-400 transition">Testimoni</a>
         <a href="#faq" class="hover:text-cyanbrand-400 transition">FAQ</a>
@@ -164,9 +164,10 @@
         <a href="#fitur" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Fitur Unggulan</a>
         <a href="#cara-kerja" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Cara Kerja</a>
         <a href="#sandbox" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Live Demo</a>
+        <a href="#harga" onclick="toggleMobileNavDrawer(false); openTrialGeneratorModal('HYBRID_ANNUAL');" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-extrabold">⚡ Paket Hybrid</a>
         <a href="#harga" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Paket & Harga</a>
         <a href="#testimoni" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">Testimoni</a>
-        <a href="#faq" onclick="toggleMobileNavDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">FAQ Bantuan</a>
+        <a href="#faq" onclick="toggleMobileNavDrawer(false)" class="col-span-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:text-cyanbrand-400">FAQ Bantuan</a>
       </div>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="toggleMobileNavDrawer(false); openLicenseStatusModal();" class="py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-cyanbrand-300 font-bold flex items-center justify-center gap-1.5">
@@ -193,7 +194,7 @@
       </h1>
 
       <p id="cms-hero-subtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-        Dirancang khusus untuk Ritel, Minimarket, Cafe, dan Restoran. Dilengkapi kalkulasi HPP resep otomatis, cetak struk thermal 58mm/80mm, sinkronisasi multi-perangkat, serta validasi SOP anti salah input.
+        Dirancang khusus untuk Ritel, Minimarket, Cafe, Restoran, dan konsep Hybrid Ritel + Coffee Corner. Dilengkapi kalkulasi HPP resep otomatis, cetak struk thermal 58mm/80mm, sinkronisasi multi-perangkat, serta validasi SOP anti salah input.
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -285,46 +286,46 @@
   <section id="harga" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
     <div class="text-center max-w-2xl mx-auto mb-12">
       <h2 id="cms-pricing-heading" class="text-2xl sm:text-3xl font-black">Pilih Paket Langganan & Lisensi ARTUR POS</h2>
-      <p id="cms-pricing-subheading" class="text-xs sm:text-sm text-slate-400 mt-2">Fleksibel mulai dari Trial Gratis 14 Hari, Langganan Bulanan, Tahunan Hemat, hingga Lisensi Lifetime Permanen.</p>
+      <p id="cms-pricing-subheading" class="text-xs sm:text-sm text-slate-400 mt-2">Fleksibel mulai dari Trial Gratis 14 Hari, Langganan Bulanan, Tahunan Hemat, Paket Hybrid Ritel + F&B Corner, hingga Lisensi Lifetime Permanen.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
       <!-- 1. TRIAL 14 HARI -->
-      <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+      <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
         <div class="space-y-3">
           <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px]">GRATIS 14 HARI</span>
           <h3 id="cms-title-trial" class="text-lg font-black">Trial Starter</h3>
-          <div class="text-2xl sm:text-3xl font-black font-mono text-white">Rp 0 <span class="text-xs font-normal text-slate-400">/ 14 hari</span></div>
+          <div class="text-2xl font-black font-mono text-white">Rp 0 <span class="text-xs font-normal text-slate-400">/ 14 hari</span></div>
           <ul class="space-y-2 text-slate-300 pt-2">
             <li>✓ Akses penuh modul Kasir, Gudang & Akuntansi</li>
+            <li>✓ Termasuk uji coba mode Hybrid Ritel + F&B</li>
             <li>✓ Kode aktivasi instan langsung aktif</li>
-            <li>✓ Cocok untuk uji coba operasional outlet</li>
           </ul>
         </div>
         <button onclick="openTrialGeneratorModal('TRIAL')" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyanbrand-400 font-extrabold">Generate Kode Trial</button>
       </div>
 
       <!-- 2. PRO BULANAN -->
-      <div class="p-6 rounded-3xl bg-slate-900 border border-sky-500/40 flex flex-col justify-between space-y-6">
+      <div class="p-5 rounded-3xl bg-slate-900 border border-sky-500/40 flex flex-col justify-between space-y-6">
         <div class="space-y-3">
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold text-[10px]">FLEXIBLE • LANGGANAN BULANAN</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold text-[10px]">FLEXIBLE • BULANAN</span>
           <h3 id="cms-title-monthly" class="text-lg font-black">Pro Bulanan (30 Hari)</h3>
-          <div id="cms-price-monthly" class="text-2xl sm:text-3xl font-black font-mono text-sky-400">Rp 149.000 <span class="text-xs font-normal text-slate-400">/ bulan</span></div>
+          <div id="cms-price-monthly" class="text-2xl font-black font-mono text-sky-400">Rp 149.000 <span class="text-xs font-normal text-slate-400">/ bulan</span></div>
           <ul class="space-y-2 text-slate-300 pt-2">
+            <li>✓ Mode Ritel atau Mode F&B</li>
             <li>✓ Multi-Device Cloud Sync Real-Time</li>
             <li>✓ Partisi Database Cloud Terisolasi</li>
-            <li>✓ Tanpa kontrak jangka panjang, perpanjang tiap bulan</li>
           </ul>
         </div>
         <button onclick="openTrialGeneratorModal('PRO_MONTHLY')" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow">Pilih Paket Bulanan</button>
       </div>
 
       <!-- 3. PRO TAHUNAN -->
-      <div class="p-6 rounded-3xl bg-gradient-to-b from-navy-900 to-slate-900 border-2 border-cyanbrand-500 shadow-2xl shadow-cyanbrand-500/10 flex flex-col justify-between space-y-6">
+      <div class="p-5 rounded-3xl bg-gradient-to-b from-navy-900 to-slate-900 border-2 border-cyanbrand-500 shadow-2xl shadow-cyanbrand-500/10 flex flex-col justify-between space-y-6">
         <div class="space-y-3">
           <span class="px-2.5 py-1 rounded-full bg-cyanbrand-500 text-navy-950 font-black text-[10px]">PALING HEMAT • PRO ANNUAL</span>
           <h3 id="cms-title-pro" class="text-lg font-black">Pro Tahunan (365 Hari)</h3>
-          <div id="cms-price-pro" class="text-2xl sm:text-3xl font-black font-mono text-cyanbrand-400">Rp 1.490.000 <span class="text-xs font-normal text-slate-300">/ tahun</span></div>
+          <div id="cms-price-pro" class="text-2xl font-black font-mono text-cyanbrand-400">Rp 1.490.000 <span class="text-xs font-normal text-slate-300">/ tahun</span></div>
           <ul class="space-y-2 text-slate-200 pt-2">
             <li>✓ Hemat 2 bulan dibanding paket bulanan</li>
             <li>✓ Multi-Device Cloud Sync Tanpa Batas Kasir</li>
@@ -335,14 +336,30 @@
         <button onclick="openTrialGeneratorModal('PRO_ANNUAL')" class="w-full py-3 rounded-2xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black shadow-lg">Pesan Paket Tahunan</button>
       </div>
 
-      <!-- 4. LIFETIME ENTERPRISE -->
-      <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+      <!-- 4. HYBRID ENTERPRISE (RITEL + F&B CORNER) -->
+      <div class="p-5 rounded-3xl bg-gradient-to-b from-amber-950/40 to-slate-900 border-2 border-amber-500/70 shadow-xl shadow-amber-500/10 flex flex-col justify-between space-y-6">
         <div class="space-y-3">
-          <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px]">SEKALI BAYAR SELAMANYA</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500 text-navy-950 font-black text-[10px]">⚡ RITEL + COFFEE CORNER</span>
+          <h3 id="cms-title-hybrid" class="text-lg font-black text-amber-300">Hybrid Enterprise (365 Hari)</h3>
+          <div id="cms-price-hybrid" class="text-2xl font-black font-mono text-amber-400">Rp 2.490.000 <span class="text-xs font-normal text-slate-300">/ tahun</span></div>
+          <ul class="space-y-2 text-slate-200 pt-2">
+            <li>✓ <strong>1 Struk Gabungan</strong> Ritel + Olahan Kopi/Cafe</li>
+            <li>✓ <strong>Auto-Routing KDS</strong> hanya untuk menu olahan</li>
+            <li>✓ Jurnal Pendapatan & HPP Ritel vs F&B Terpisah</li>
+            <li>✓ QR Self-Order Meja & Denah Open Bill</li>
+          </ul>
+        </div>
+        <button onclick="openTrialGeneratorModal('HYBRID_ANNUAL')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-navy-950 font-black shadow-lg">Pesan Paket Hybrid</button>
+      </div>
+
+      <!-- 5. LIFETIME ENTERPRISE -->
+      <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">SEKALI BAYAR SELAMANYA</span>
           <h3 id="cms-title-life" class="text-lg font-black">Lifetime Enterprise</h3>
-          <div id="cms-price-life" class="text-2xl sm:text-3xl font-black font-mono text-white">Rp 3.490.000 <span class="text-xs font-normal text-slate-400">/ selamanya</span></div>
+          <div id="cms-price-life" class="text-2xl font-black font-mono text-white">Rp 3.490.000 <span class="text-xs font-normal text-slate-400">/ selamanya</span></div>
           <ul class="space-y-2 text-slate-300 pt-2">
-            <li>✓ Lisensi Aktif Permanen Tanpa Biaya Bulanan/Tahunan</li>
+            <li>✓ Lisensi Aktif Permanen + Semua Fitur Hybrid</li>
             <li>✓ Bebas Custom Nama & Header Struk Outlet</li>
             <li>✓ Bantuan Setup Awal Master Menu & Akun COA</li>
           </ul>
@@ -383,7 +400,7 @@
         Siap Meng-Upgrade Operasional Kasir & Pembukuan Toko Anda Hari Ini?
       </h2>
       <p id="cms-cta-subtitle" class="text-xs sm:text-sm text-slate-200 max-w-xl mx-auto">
-        Mulai dengan Trial Gratis 14 Hari tanpa kartu kredit. Semua data menu dan transaksi selama trial otomatis tersimpan saat Anda upgrade ke paket Pro atau Lifetime.
+        Mulai dengan Trial Gratis 14 Hari tanpa kartu kredit. Semua data menu dan transaksi selama trial otomatis tersimpan saat Anda upgrade ke paket Pro, Hybrid, atau Lifetime.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button onclick="openTrialGeneratorModal('TRIAL')" class="px-6 py-3.5 rounded-2xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black text-sm shadow-lg">
@@ -401,7 +418,7 @@
   <footer id="kontak" class="border-t border-slate-800/80 bg-navy-950 py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
       <div ondblclick="revealAdminCmsAccess(true)" title="Double-click untuk akses Owner Panel" class="cursor-pointer select-none">
-        © 2026 <strong class="text-white">ARTUR POS</strong> — Modern Retail & F&B ERP System. All Rights Reserved.
+        © 2026 <strong class="text-white">ARTUR POS</strong> — Modern Retail, F&amp;B &amp; Hybrid ERP System. All Rights Reserved.
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <button onclick="revealAdminCmsAccess(true)" class="text-slate-500 hover:text-amber-400 font-semibold transition">Owner Login</button>
@@ -447,13 +464,16 @@
 
       <!-- Quick Suggestions Bar -->
       <div class="px-3 py-2 bg-navy-900/80 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto shrink-0 text-[10px]">
+        <button type="button" onclick="sendQuickArturAiPrompt('Apa keunggulan Paket Hybrid Ritel + Coffee Corner?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 font-semibold transition">
+          ⚡ Mode Hybrid
+        </button>
         <button type="button" onclick="sendQuickArturAiPrompt('Apakah aplikasi tetap jalan kalau sinyal internet mati?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
           📶 Internet Mati?
         </button>
         <button type="button" onclick="sendQuickArturAiPrompt('Bagaimana cara potong stok bahan baku kafe otomatis?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
           ☕ Resep BOM Kafe
         </button>
-        <button type="button" onclick="sendQuickArturAiPrompt('Jelaskan perbedaan paket Trial, Bulanan, Tahunan, dan Lifetime')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
+        <button type="button" onclick="sendQuickArturAiPrompt('Jelaskan perbedaan paket Trial, Bulanan, Tahunan, Hybrid, dan Lifetime')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyanbrand-500/20 text-cyanbrand-300 border border-slate-700 font-semibold transition">
           💳 Harga & Lisensi
         </button>
       </div>
@@ -465,7 +485,7 @@
             R
           </div>
           <div class="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 leading-relaxed max-w-[85%]">
-            Halo Kak! 👋 Saya <strong>Raka</strong>, asisten AI resmi <strong>ARTUR POS</strong>. Ada yang ingin ditanyakan seputar fitur kasir Ritel/F&amp;B, cara kerja offline, printer thermal, atau cara daftar paket?
+            Halo Kak! 👋 Saya <strong>Raka</strong>, asisten AI resmi <strong>ARTUR POS</strong>. Ada yang ingin ditanyakan seputar fitur kasir Ritel, F&amp;B, <strong>Hybrid Ritel + Coffee Corner</strong>, printer thermal, atau cara daftar paket?
           </div>
         </div>
       </div>
@@ -589,7 +609,7 @@
       emailActiveBody: "Halo {OUTLET},\n\nTerima kasih telah berlangganan ARTUR POS. Kode lisensi Anda ({CODE}) untuk paket {PLAN} kini telah berstatus ACTIVE dan berlaku hingga {EXPIRES}.\n\nCara Aktivasi:\n1. Buka aplikasi kasir ARTUR POS.\n2. Masuk ke menu Pengaturan, Print & Lisensi.\n3. Masukkan kode lisensi di atas dan klik Aktivasi Kode.\n\nSalam sukses,\nTim ARTUR POS",
       heroBadge: "TERINTEGRASI AKUNTANSI PSAK, MULTI-GUDANG & SOP ANTI USER-ERROR",
       heroTitle: "Kelola Kasir, Bahan Baku & Jurnal Keuangan Toko dalam Satu Sistem Cerdas",
-      heroSubtitle: "Dirancang khusus untuk Ritel, Minimarket, Cafe, dan Restoran. Dilengkapi kalkulasi HPP resep otomatis, cetak struk thermal 58mm/80mm, sinkronisasi multi-perangkat, serta validasi SOP anti salah input.",
+      heroSubtitle: "Dirancang khusus untuk Ritel, Minimarket, Cafe, Restoran, dan konsep Hybrid Ritel + Coffee Corner. Dilengkapi kalkulasi HPP resep otomatis, cetak struk thermal 58mm/80mm, sinkronisasi multi-perangkat, serta validasi SOP anti salah input.",
       statsList: [
         { value: "100%", label: "Otomatisasi Jurnal PSAK" },
         { value: "< 2 Detik", label: "Kecepatan Cetak Struk" },
@@ -600,7 +620,7 @@
         {
           step: "01",
           title: "Pilih Paket & Konfirmasi",
-          description: "Pilih Trial Gratis 14 Hari (langsung aktif) atau paket Pro/Lifetime untuk mendapatkan kode pesanan (PENDING_PAYMENT)."
+          description: "Pilih Trial Gratis 14 Hari (langsung aktif) atau paket Pro / Hybrid / Lifetime untuk mendapatkan kode pesanan (PENDING_PAYMENT)."
         },
         {
           step: "02",
@@ -622,15 +642,17 @@
         { id: "feat-3", icon: "cooking-pot", color: "amber", title: "Resep Menu (BOM) & Multi-Gudang", description: "Potong stok bahan baku (gram/ml/pcs) secara otomatis tiap kali menu terjual, lengkap dengan transfer antar gudang & log barang expired." },
         { id: "feat-4", icon: "shield-check", color: "rose", title: "SOP Guard Anti Human-Error", description: "Proteksi otomatis memblokir jual rugi (harga di bawah HPP), mencegah transaksi sebelum shift dibuka, dan menjaga jurnal tetap seimbang." },
         { id: "feat-5", icon: "crown", color: "purple", title: "Member Tier & Promo Season", description: "Tingkatan member Silver, Gold, Platinum otomatis naik berdasarkan akumulasi belanja, plus promo diskon spesifik per Class/Group/Item." },
-        { id: "feat-6", icon: "printer", color: "sky", title: "Custom Struk 58/80mm & Multi-Device", description: "Desain struk kasir & kitchen ticket sesuai kebutuhan toko. Bisa dijalankan di Windows Desktop, Tablet Android, maupun browser." }
+        { id: "feat-6", icon: "printer", color: "sky", title: "Hybrid Ritel+F&B & Custom Struk 58/80mm", description: "Gabungkan belanja ritel & kopi dalam 1 struk dengan auto-routing KDS dapur, QR Self-Order meja, serta desain struk sesuai kebutuhan toko." }
       ],
       pricingHeading: "Pilih Paket Langganan & Lisensi ARTUR POS",
-      pricingSubheading: "Fleksibel mulai dari Trial Gratis 14 Hari, Langganan Bulanan, Tahunan Hemat, hingga Lisensi Lifetime Permanen.",
+      pricingSubheading: "Fleksibel mulai dari Trial Gratis 14 Hari, Langganan Bulanan, Tahunan Hemat, Paket Hybrid Ritel + F&B Corner, hingga Lisensi Lifetime Permanen.",
       titleTrial: "Trial Starter",
       titleMonthly: "Pro Bulanan (30 Hari)",
       priceMonthly: "Rp 149.000",
       titlePro: "Pro Tahunan (365 Hari)",
       pricePro: "Rp 1.490.000",
+      titleHybrid: "Hybrid Enterprise (365 Hari)",
+      priceHybrid: "Rp 2.490.000",
       titleLife: "Lifetime Enterprise",
       priceLifetime: "Rp 3.490.000",
       testiHeading: "Cerita Sukses Pemilik Cafe, Resto & Ritel",
@@ -644,13 +666,13 @@
       faqSubheading: "Jawaban cepat seputar lisensi, printer kasir, koneksi internet, dan sinkronisasi multi-perangkat.",
       faqList: [
         { id: "faq-1", question: "Apakah ARTUR POS tetap bisa dipakai saat internet mati atau tidak stabil?", answer: "Bisa! ARTUR POS dirancang dengan arsitektur Offline-First. Kasir tetap dapat mencatat transaksi dan mencetak struk secara lokal tanpa hambatan. Begitu koneksi internet kembali tersambung, data otomatis tersinkronisasi ke Cloud." },
-        { id: "faq-2", question: "Printer kasir dan barcode scanner apa saja yang didukung?", answer: "Mendukung seluruh printer thermal ukuran 58mm maupun 80mm (koneksi USB, Bluetooth, Serial COM, maupun LAN/Wi-Fi IP Port 9100), serta semua scanner barcode USB dan Bluetooth." },
-        { id: "faq-3", question: "Apakah 1 kode lisensi bisa dipakai di lebih dari 1 perangkat (Kasir & Admin)?", answer: "Ya, pada paket Pro Bulanan, Pro Tahunan, dan Lifetime Anda dapat menghubungkan beberapa perangkat sekaligus (misal: Tablet Kasir Depan, Dapur, dan Laptop Owner) menggunakan kode lisensi yang sama dengan database cloud terisolasi." },
-        { id: "faq-4", question: "Bagaimana proses aktivasi paket berbayar (Pro Bulanan, Tahunan & Lifetime)?", answer: "Saat mendaftar paket berbayar, kode lisensi Anda dibuat dengan status awal PENDING_PAYMENT. Setelah Anda menyelesaikan pembayaran dan dikonfirmasi oleh Admin menjadi ACTIVE, kode langsung dapat diaktifkan di aplikasi ARTUR POS." },
-        { id: "faq-5", question: "Apakah tersedia bantuan input master menu awal dan setting laporan?", answer: "Tersedia fitur Import Massal Excel (.XLSX/.CSV) dan Quick Paste agar ratusan menu bisa masuk dalam hitungan detik. Khusus paket Pro Tahunan & Lifetime, tim kami juga siap membantu setup awal COA dan format struk toko Anda." }
+        { id: "faq-2", question: "Apa perbedaan Paket Pro Reguler dengan Paket Hybrid Enterprise (Ritel + F&B)?", answer: "Paket Hybrid dirancang khusus untuk minimarket/toko yang memiliki coffee corner atau area makan. Pelanggan dapat membeli barang ritel dan menu kopi olahan dalam 1 struk gabungan—sistem otomatis mengirim item kopi saja ke layar KDS Barista, sementara laporan Pendapatan & HPP Ritel vs F&B dicatat terpisah." },
+        { id: "faq-3", question: "Apakah 1 kode lisensi bisa dipakai di lebih dari 1 perangkat (Kasir & Admin)?", answer: "Ya, pada paket Pro Bulanan, Pro Tahunan, Hybrid Enterprise, dan Lifetime Anda dapat menghubungkan beberapa perangkat sekaligus (misal: Tablet Kasir Depan, Layar KDS Dapur, dan Laptop Owner) menggunakan kode lisensi yang sama dengan database cloud terisolasi." },
+        { id: "faq-4", question: "Bagaimana proses aktivasi paket berbayar (Pro Bulanan, Tahunan, Hybrid & Lifetime)?", answer: "Saat mendaftar paket berbayar, kode lisensi Anda dibuat dengan status awal PENDING_PAYMENT. Setelah Anda menyelesaikan pembayaran dan dikonfirmasi oleh Admin menjadi ACTIVE, kode langsung dapat diaktifkan di aplikasi ARTUR POS." },
+        { id: "faq-5", question: "Apakah tersedia bantuan input master menu awal dan setting laporan?", answer: "Tersedia fitur Import Massal Excel (.XLSX/.CSV) dan Quick Paste agar ratusan menu bisa masuk dalam hitungan detik. Khusus paket Pro Tahunan, Hybrid, & Lifetime, tim kami juga siap membantu setup awal COA dan format struk toko Anda." }
       ],
       ctaTitle: "Siap Meng-Upgrade Operasional Kasir & Pembukuan Toko Anda Hari Ini?",
-      ctaSubtitle: "Mulai dengan Trial Gratis 14 Hari tanpa kartu kredit. Semua data menu dan transaksi selama trial otomatis tersimpan saat Anda upgrade ke paket Pro atau Lifetime."
+      ctaSubtitle: "Mulai dengan Trial Gratis 14 Hari tanpa kartu kredit. Semua data menu dan transaksi selama trial otomatis tersimpan saat Anda upgrade ke paket Pro, Hybrid, atau Lifetime."
     };
 
     let siteConfig = { ...DEFAULT_SITE_CONFIG };
@@ -969,6 +991,7 @@
       setTxt("cms-title-trial", siteConfig.titleTrial);
       setTxt("cms-title-monthly", siteConfig.titleMonthly);
       setTxt("cms-title-pro", siteConfig.titlePro);
+      setTxt("cms-title-hybrid", siteConfig.titleHybrid || "Hybrid Enterprise (365 Hari)");
       setTxt("cms-title-life", siteConfig.titleLife);
       setTxt("cms-testi-heading", siteConfig.testiHeading);
       setTxt("cms-testi-subheading", siteConfig.testiSubheading);
@@ -983,6 +1006,8 @@
       if (pm) pm.innerHTML = `${siteConfig.priceMonthly} <span class="text-xs font-normal text-slate-400">/ bulan</span>`;
       const pp = document.getElementById("cms-price-pro");
       if (pp) pp.innerHTML = `${siteConfig.pricePro} <span class="text-xs font-normal text-slate-300">/ tahun</span>`;
+      const ph = document.getElementById("cms-price-hybrid");
+      if (ph) ph.innerHTML = `${siteConfig.priceHybrid || "Rp 2.490.000"} <span class="text-xs font-normal text-slate-300">/ tahun</span>`;
       const pl = document.getElementById("cms-price-life");
       if (pl) pl.innerHTML = `${siteConfig.priceLifetime} <span class="text-xs font-normal text-slate-400">/ selamanya</span>`;
 
@@ -1006,7 +1031,7 @@
     }
 
     // =========================================================================
-    // LICENSE GENERATOR & CLOUD SYNC
+    // LICENSE GENERATOR & CLOUD SYNC (TERMASUK SKEMA HYBRID ARTUR-HYB-)
     // =========================================================================
     function randomSeg(len = 4) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1019,6 +1044,7 @@
       const p = String(planInput || "TRIAL").toUpperCase();
       if (p === "TRIAL" || p === "TRIAL_14_DAYS") return "TRIAL_14_DAYS";
       if (p === "PRO_MONTHLY") return "PRO_MONTHLY";
+      if (p === "HYBRID" || p === "HYBRID_ANNUAL") return "HYBRID_ANNUAL";
       if (p === "LIFETIME") return "LIFETIME";
       return "PRO_ANNUAL";
     }
@@ -1026,6 +1052,7 @@
     function generateCodeByPlan(planKey) {
       if (planKey === "TRIAL_14_DAYS") return `ARTUR-TRIAL-${randomSeg(4)}-${randomSeg(4)}`;
       if (planKey === "PRO_MONTHLY") return `ARTUR-PRO-M-${randomSeg(4)}-${randomSeg(4)}`;
+      if (planKey === "HYBRID_ANNUAL") return `ARTUR-HYB-${randomSeg(4)}-${randomSeg(4)}`;
       if (planKey === "LIFETIME") return `ARTUR-LIFE-${randomSeg(4)}-${randomSeg(4)}`;
       return `ARTUR-PRO-${randomSeg(4)}-${randomSeg(4)}`;
     }
@@ -1036,6 +1063,9 @@
       }
       if (planKey === "PRO_MONTHLY") {
         return { label: siteConfig.titleMonthly || "Pro Bulanan (30 Hari)", price: siteConfig.priceMonthly || "Rp 149.000", days: 30, isPaid: true };
+      }
+      if (planKey === "HYBRID_ANNUAL") {
+        return { label: siteConfig.titleHybrid || "Hybrid Enterprise (Ritel + F&B Corner)", price: siteConfig.priceHybrid || "Rp 2.490.000", days: 365, isPaid: true };
       }
       if (planKey === "LIFETIME") {
         return { label: siteConfig.titleLife || "Lifetime Enterprise", price: siteConfig.priceLifetime || "Rp 3.490.000", days: 36500, isPaid: true };
@@ -1218,6 +1248,7 @@
                 <option value="TRIAL_14_DAYS" ${selectedPlan === "TRIAL_14_DAYS" ? "selected" : ""}>Trial Gratis 14 Hari — Rp 0 (Langsung Aktif)</option>
                 <option value="PRO_MONTHLY" ${selectedPlan === "PRO_MONTHLY" ? "selected" : ""}>Pro Bulanan (30 Hari) — ${siteConfig.priceMonthly} (Status Awal: PENDING_PAYMENT)</option>
                 <option value="PRO_ANNUAL" ${selectedPlan === "PRO_ANNUAL" ? "selected" : ""}>Pro Tahunan (365 Hari) — ${siteConfig.pricePro} (Status Awal: PENDING_PAYMENT)</option>
+                <option value="HYBRID_ANNUAL" ${selectedPlan === "HYBRID_ANNUAL" ? "selected" : ""}>⚡ Hybrid Enterprise Ritel + F&amp;B (365 Hari) — ${siteConfig.priceHybrid || "Rp 2.490.000"} (Status Awal: PENDING_PAYMENT)</option>
                 <option value="LIFETIME" ${selectedPlan === "LIFETIME" ? "selected" : ""}>Lifetime Enterprise — ${siteConfig.priceLifetime} (Status Awal: PENDING_PAYMENT)</option>
               </select>
             </div>
@@ -1309,6 +1340,7 @@
       const planKey = normalizePlanKey(rec.plan);
       const meta = getPlanMeta(planKey);
       const isPending = String(rec.status || "").toUpperCase() === "PENDING_PAYMENT";
+      const isHybridPlan = planKey === "HYBRID_ANNUAL" || planKey === "LIFETIME";
       const waMsg = encodeURIComponent(
         buildFormattedNotificationText(siteConfig.waOrderTemplate || DEFAULT_SITE_CONFIG.waOrderTemplate, rec)
       );
@@ -1330,7 +1362,7 @@
 
           <div class="p-4 rounded-2xl bg-slate-950 border border-cyanbrand-500/40 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-[10px] text-slate-400 uppercase font-bold">Kode Lisensi Anda</div>
+              <div class="text-[10px] text-slate-400 uppercase font-bold">Kode Lisensi Anda ${isHybridPlan ? "• ⚡ HYBRID RITEL + F&B AKTIF" : ""}</div>
               <code class="text-lg sm:text-xl font-black font-mono text-cyanbrand-400 tracking-wider">${rec.license_code}</code>
             </div>
             <button type="button" onclick="copyTextFallback('${rec.license_code}', 'Kode ${rec.license_code} disalin!')" class="px-4 py-2 rounded-xl bg-cyanbrand-500 text-navy-950 font-black flex items-center gap-1.5">
@@ -1399,7 +1431,7 @@
           </div>
 
           <div class="flex gap-2">
-            <input type="text" id="check-lic-input" value="${prefillCode}" placeholder="ARTUR-PRO-XXXX-XXXX" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono font-bold uppercase" />
+            <input type="text" id="check-lic-input" value="${prefillCode}" placeholder="ARTUR-HYB-XXXX-XXXX" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono font-bold uppercase" />
             <button type="button" onclick="performLicenseLookup()" class="px-5 py-3 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black">Cek Status</button>
           </div>
 
@@ -1434,6 +1466,7 @@
 
       const st = String(found.status || "").toUpperCase();
       const isActive = st === "ACTIVE" || st === "LIFETIME" || st === "TRIAL";
+      const isHybrid = code.startsWith("ARTUR-HYB-") || code.startsWith("ARTUR-LIFE-") || code.startsWith("ARTUR-TRIAL-");
       const expStr = (found.plan === "LIFETIME" || st === "LIFETIME")
         ? "SEUMUR HIDUP (LIFETIME)"
         : new Date(found.expires_at).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
@@ -1443,7 +1476,7 @@
           <span class="font-mono font-black text-cyanbrand-400 text-sm">${found.license_code}</span>
           <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${st}</span>
         </div>
-        <div class="text-slate-300">Outlet: <strong>${found.outlet_name || "-"}</strong> • Paket: <strong>${found.plan}</strong></div>
+        <div class="text-slate-300">Outlet: <strong>${found.outlet_name || "-"}</strong> • Paket: <strong>${found.plan}</strong> ${isHybrid ? '<span class="text-amber-400 font-bold">(⚡ Hybrid Ritel+F&B)</span>' : ''}</div>
         <div class="text-slate-400">Masa Berlaku: <strong class="text-white">${expStr}</strong></div>
         ${isActive
           ? `<div class="pt-2 text-emerald-300 font-bold">✓ Kode sudah ACTIVE dan siap digunakan pada aplikasi kasir ARTUR POS!</div>`
@@ -1515,7 +1548,7 @@
         if (!merged.some(m => m.license_code === code)) {
           merged.push({
             license_code: code,
-            plan: code.startsWith("ARTUR-LIFE-") ? "LIFETIME" : code.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : code.startsWith("ARTUR-TRIAL-") ? "TRIAL_14_DAYS" : "PRO_ANNUAL",
+            plan: code.startsWith("ARTUR-LIFE-") ? "LIFETIME" : code.startsWith("ARTUR-HYB-") ? "HYBRID_ANNUAL" : code.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : code.startsWith("ARTUR-TRIAL-") ? "TRIAL_14_DAYS" : "PRO_ANNUAL",
             outlet_name: "Outlet Terhubung via POS App",
             owner_email: "-",
             owner_phone: "-",
@@ -1587,7 +1620,7 @@
       const cleanCode = String(licenseCode || "").trim().toUpperCase();
       if (!cleanCode) return;
       const target = cachedLicenses.find(x => x.license_code === cleanCode) || {};
-      const planKey = normalizePlanKey(target.plan || (cleanCode.startsWith("ARTUR-LIFE-") ? "LIFETIME" : cleanCode.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : "PRO_ANNUAL"));
+      const planKey = normalizePlanKey(target.plan || (cleanCode.startsWith("ARTUR-LIFE-") ? "LIFETIME" : cleanCode.startsWith("ARTUR-HYB-") ? "HYBRID_ANNUAL" : cleanCode.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : "PRO_ANNUAL"));
       const meta = getPlanMeta(planKey);
       const newStatus = planKey === "LIFETIME" ? "LIFETIME" : "ACTIVE";
       const newExpires = new Date(Date.now() + meta.days * 86400000).toISOString();
@@ -1754,7 +1787,7 @@
                           <div class="font-bold text-white">${rec.outlet_name || "-"}</div>
                           <div class="text-[11px] text-slate-400">${rec.owner_email || "-"} • ${rec.owner_phone || "-"}</div>
                         </td>
-                        <td class="p-3 font-bold text-slate-200">${rec.plan}</td>
+                        <td class="p-3 font-bold ${rec.plan === 'HYBRID_ANNUAL' ? 'text-amber-300' : 'text-slate-200'}">${rec.plan}</td>
                         <td class="p-3">
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${st}</span>
                           <div class="text-[10px] text-slate-400 mt-1">s/d ${st === "LIFETIME" ? "Selamanya" : formatLicenseDateShort(rec.expires_at)}</div>
@@ -1794,7 +1827,7 @@
               <label class="block font-bold text-slate-300 mb-1">Subjudul Hero</label>
               <textarea id="cms-in-herosub" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">${escAttr(siteConfig.heroSubtitle)}</textarea>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div>
                 <label class="block font-bold text-slate-300 mb-1">Harga Pro Bulanan</label>
                 <input type="text" id="cms-in-pmonthly" value="${escAttr(siteConfig.priceMonthly)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
@@ -1802,6 +1835,10 @@
               <div>
                 <label class="block font-bold text-slate-300 mb-1">Harga Pro Tahunan</label>
                 <input type="text" id="cms-in-ppro" value="${escAttr(siteConfig.pricePro)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Harga Hybrid Ritel+F&B</label>
+                <input type="text" id="cms-in-phybrid" value="${escAttr(siteConfig.priceHybrid || "Rp 2.490.000")}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-mono" />
               </div>
               <div>
                 <label class="block font-bold text-slate-300 mb-1">Harga Lifetime</label>
@@ -1950,6 +1987,7 @@
       siteConfig.heroSubtitle = document.getElementById("cms-in-herosub").value.trim();
       siteConfig.priceMonthly = document.getElementById("cms-in-pmonthly").value.trim();
       siteConfig.pricePro = document.getElementById("cms-in-ppro").value.trim();
+      siteConfig.priceHybrid = document.getElementById("cms-in-phybrid").value.trim();
       siteConfig.priceLifetime = document.getElementById("cms-in-plife").value.trim();
       siteConfig.ownerWhatsapp = formatWhatsappPhone(document.getElementById("cms-in-wa").value.trim());
       siteConfig.ownerEmail = document.getElementById("cms-in-email").value.trim();
@@ -2106,6 +2144,9 @@
       const q = String(query || "").toLowerCase();
       const waNum = siteConfig.ownerWhatsapp || "6287726978535";
 
+      if (q.includes("hybrid") || q.includes("corner") || q.includes("minimarket")) {
+        return "Paket **Hybrid Enterprise (Ritel + F&B Corner)** dirancang khusus untuk toko/minimarket yang memiliki area kopi atau makanan olahan, Kak:\n• Pelanggan bisa belanja barang ritel (snack/minuman botol) dan menu olahan kopi dalam **1 struk gabungan**.\n• Sistem **otomatis mengirim tiket KDS hanya untuk menu olahan** ke layar Barista/Dapur (barang ritel tidak mengotori layar KDS).\n• **Jurnal Akuntansi Pendapatan & HPP Ritel vs F&B otomatis dipisah** agar margin masing-masing divisi terlihat akurat.";
+      }
       if (q.includes("internet") || q.includes("mati") || q.includes("offline") || q.includes("sinyal")) {
         return "Tenang Kak! **ARTUR POS tetap berjalan lancar 100% meskipun sinyal internet mati.**\n\nKarena memakai teknologi **Offline-First**, kasir tetap bisa mencatat transaksi, scan barcode, dan cetak struk tanpa hambatan. Begitu internet kembali menyala, seluruh data transaksi & stok otomatis tersinkronisasi ke Cloud.";
       }
@@ -2113,7 +2154,7 @@
         return "Untuk usaha **Kafe, Resto, & Bakery**, ARTUR POS punya **Mode F&B dengan Resep BOM (Bill of Materials)** Kak:\n• Setiap menu jual bisa diatur takaran bahan bakunya (misal: *18gr Biji Kopi, 120ml Susu UHT, 1 Cup*).\n• Setiap kali menu terjual di kasir, **stok bahan baku otomatis terpotong** dan **HPP per porsi** langsung terhitung akurat.\n• Sudah mendukung tiket dapur/barista & nomor antrian otomatis.";
       }
       if (q.includes("harga") || q.includes("paket") || q.includes("lisensi") || q.includes("biaya") || q.includes("trial") || q.includes("lifetime") || q.includes("bulanan") || q.includes("tahunan")) {
-        return `Berikut daftar paket resmi **ARTUR POS** saat ini, Kak:\n1. **${siteConfig.titleTrial || "Trial Starter"}:** **Rp 0 (Gratis 14 Hari)** — langsung aktif setelah generate kode di website ini.\n2. **${siteConfig.titleMonthly || "Pro Bulanan"}:** **${siteConfig.priceMonthly || "Rp 149.000"}** / bulan.\n3. **${siteConfig.titlePro || "Pro Tahunan"}:** **${siteConfig.pricePro || "Rp 1.490.000"}** / tahun *(Hemat 2 bulan)*.\n4. **${siteConfig.titleLife || "Lifetime Enterprise"}:** **${siteConfig.priceLifetime || "Rp 3.490.000"}** *(1x bayar selamanya tanpa biaya bulanan)*.\n\nKakak bisa klik tombol **Generate Kode Trial Gratis 14 Hari** di atas untuk langsung mencoba!`;
+        return `Berikut daftar paket resmi **ARTUR POS** saat ini, Kak:\n1. **${siteConfig.titleTrial || "Trial Starter"}:** **Rp 0 (Gratis 14 Hari)** — langsung aktif setelah generate kode di website ini.\n2. **${siteConfig.titleMonthly || "Pro Bulanan"}:** **${siteConfig.priceMonthly || "Rp 149.000"}** / bulan.\n3. **${siteConfig.titlePro || "Pro Tahunan"}:** **${siteConfig.pricePro || "Rp 1.490.000"}** / tahun *(Hemat 2 bulan)*.\n4. **${siteConfig.titleHybrid || "Hybrid Enterprise (Ritel + F&B Corner)"}:** **${siteConfig.priceHybrid || "Rp 2.490.000"}** / tahun *(1 struk gabungan ritel + kopi, auto-routing KDS & jurnal per divisi)*.\n5. **${siteConfig.titleLife || "Lifetime Enterprise"}:** **${siteConfig.priceLifetime || "Rp 3.490.000"}** *(1x bayar selamanya termasuk semua fitur Hybrid)*.\n\nKakak bisa klik tombol **Generate Kode Trial Gratis 14 Hari** di atas untuk langsung mencoba!`;
       }
       if (q.includes("printer") || q.includes("thermal") || q.includes("struk") || q.includes("scanner") || q.includes("barcode") || q.includes("hp")) {
         return "**ARTUR POS** mendukung seluruh **printer thermal 58mm & 80mm** (koneksi USB, Bluetooth, LAN/Wi-Fi IP Port 9100, dan Serial COM).\n\nUntuk barcode scanner, mendukung scanner USB/Bluetooth maupun fitur **Scan HP** (kamera HP biasa langsung jadi scanner barcode nirkabel tanpa beli alat tambahan).";
@@ -2125,7 +2166,7 @@
         return "Setiap transaksi penjualan, retur, pengeluaran Petty Cash, hingga pencairan QRIS/EDC beserta potongan MDR bank **otomatis membentuk Jurnal Akuntansi (Debit = Kredit)** standar PSAK dan langsung menghasilkan **Laporan Laba Rugi (P&L)** siap export ke PDF & Excel, Kak!";
       }
 
-      return `Halo Kak! Saya **Raka** dari **ARTUR POS** siap membantu menjelaskan:\n• **Cara kerja Offline-First & Cloud Sync**\n• **Fitur Kasir Ritel & Resep BOM Kafe/Resto**\n• **Dukungan Printer Thermal 58/80mm & Scan HP**\n• **Rincian Harga Paket (Trial 14 Hari, Bulanan, Tahunan & Lifetime)**\n\nAtau konsultasi langsung via WhatsApp Admin kami di **+${waNum}** (https://wa.me/${waNum}).`;
+      return `Halo Kak! Saya **Raka** dari **ARTUR POS** siap membantu menjelaskan:\n• **Cara kerja Offline-First & Cloud Sync**\n• **Mode Hybrid Ritel + Coffee Corner (1 Struk + Auto-Routing KDS)**\n• **Fitur Kasir Ritel & Resep BOM Kafe/Resto**\n• **Rincian Harga Paket (Trial 14 Hari, Bulanan, Tahunan, Hybrid & Lifetime)**\n\nAtau konsultasi langsung via WhatsApp Admin kami di **+${waNum}** (https://wa.me/${waNum}).`;
     }
 
     function buildArturWebsiteSystemInstruction() {
@@ -2141,9 +2182,10 @@ GAYA BAHASA:
 
 PENGETAHUAN UTAMA ARTUR POS:
 1. Aplikasi Kasir (POS), Multi-Gudang, dan Akuntansi ERP standar PSAK berbasis web modern (bisa dijalankan di Laptop, PC, Tablet Android/iPad, maupun HP tanpa mesin kasir mahal).
-2. Dual-Mode Industri:
+2. Multi-Mode Industri:
    - Mode Ritel (Toko, Minimarket, Butik): HPP Perpetual PSAK 14, PPN 11%, tanpa Service Charge.
    - Mode F&B (Kafe, Restoran, Bakery): Pemisahan Bahan Baku dapur/bar, potong stok otomatis berbasis Resep BOM (Bill of Materials), PB1 10%, Service Charge, Nomor Antrian, dan Tiket Dapur/Barista.
+   - Mode Hybrid Enterprise (Minimarket + Coffee Corner): Belanja ritel & olahan kopi dalam 1 struk, tiket KDS otomatis hanya dikirim untuk item olahan, serta jurnal akuntansi Pendapatan & HPP Ritel vs F&B tercatat terpisah.
 3. Offline-First & Cloud Sync 2 Arah: Internet mati tetap bisa transaksi & cetak struk; otomatis sinkron ke Cloud saat internet kembali normal.
 4. Scan HP (Wireless Barcode Scanner): Kamera HP biasa bisa di-scan ke layar kasir PC untuk jadi barcode scanner nirkabel.
 5. Akuntansi Otomatis PSAK & SOP Guard: Penjualan, retur, Petty Cash, Terima PO, dan Settlement QRIS/EDC beserta potongan MDR otomatis membentuk jurnal Debit = Kredit dan Laporan Laba Rugi (PDF & Excel). Dilengkapi SOP Guard anti jual rugi & anti selisih kas.
@@ -2152,7 +2194,8 @@ PENGETAHUAN UTAMA ARTUR POS:
    - ${siteConfig.titleTrial || "Trial Starter"}: Rp 0 (Gratis 14 Hari, langsung aktif setelah generate kode di website).
    - ${siteConfig.titleMonthly || "Pro Bulanan"}: ${siteConfig.priceMonthly || "Rp 149.000"} / bulan.
    - ${siteConfig.titlePro || "Pro Tahunan"}: ${siteConfig.pricePro || "Rp 1.490.000"} / tahun (Hemat 2 bulan).
-   - ${siteConfig.titleLife || "Lifetime Enterprise"}: ${siteConfig.priceLifetime || "Rp 3.490.000"} (1x bayar selamanya).
+   - ${siteConfig.titleHybrid || "Hybrid Enterprise (Ritel + F&B Corner)"}: ${siteConfig.priceHybrid || "Rp 2.490.000"} / tahun (Konsep minimarket + coffee corner dalam 1 struk, tiket KDS otomatis hanya menu olahan, dan jurnal akuntansi terpisah per divisi).
+   - ${siteConfig.titleLife || "Lifetime Enterprise"}: ${siteConfig.priceLifetime || "Rp 3.490.000"} (1x bayar selamanya termasuk seluruh fitur Hybrid).
    - Catatan aktivasi paket berbayar: Setelah daftar di website, status awal kode adalah PENDING_PAYMENT. Setelah transfer ke ${siteConfig.paymentBankInfo || "rekening resmi ARTUR POS"} dan dikonfirmasi Admin menjadi ACTIVE, kode siap dipakai di aplikasi kasir.
 8. Kontak Admin Manusia: WhatsApp resmi Customer Support ARTUR POS di +${waNum} (https://wa.me/${waNum}). Arahkan ke WhatsApp ini jika pengguna siap order, konfirmasi transfer, atau butuh bantuan teknis khusus.
 `;
@@ -2230,7 +2273,6 @@ PENGETAHUAN UTAMA ARTUR POS:
       const lastUserMsg = contents?.[contents.length - 1]?.parts?.[0]?.text || "";
       const apiKey = getArturWebsiteAiKey();
 
-      // Jika belum diisi OpenRouter API Key -> gunakan Smart Product Specialist (100% gratis & tanpa error)
       if (!apiKey || !apiKey.startsWith("sk-or-")) {
         await new Promise(r => setTimeout(r, 350));
         return getArturWebsiteSmartReply(lastUserMsg);
@@ -2264,7 +2306,6 @@ PENGETAHUAN UTAMA ARTUR POS:
         if (res.ok && txt) return txt;
       } catch (err) {}
 
-      // Fallback otomatis jika kuota OpenRouter habis atau koneksi terganggu
       return getArturWebsiteSmartReply(lastUserMsg);
     }
 
