@@ -123,6 +123,9 @@
             <span class="text-white">Artur</span> <span class="text-cyanbrand-400">POS</span>
           </div>
           <div class="text-[9px] sm:text-[10px] text-slate-400 font-mono">RETAIL, CAFE & ERP SYSTEM</div>
+        </div>
+      </a>
+
       <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-xs font-bold text-slate-300">
         <a href="#fitur" class="hover:text-cyanbrand-400 transition">Fitur</a>
         <a href="#cara-kerja" class="hover:text-cyanbrand-400 transition">Cara Kerja</a>
@@ -591,8 +594,9 @@
         .replace(/>/g, "&gt;");
     }
 
-    const SUPABASE_URL = "https://ygsdvtllgxcikvqkfqts.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlnc2R2dGxsZ3hjaWt2cWtmcXRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzg0NjMsImV4cCI6MjExMTg1NDQ2M30.nKO4Z-nBZNdH3IxYFAn4y-H-7T_mNecPwgjChzKMp0U";
+    // SINKRON DENGAN DATABASE SUPABASE ARTUR POS (pos-fnb-addons.js & app.html)
+    const SUPABASE_URL = "https://hzhvldpfzivjkkffzayl.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6aHZsZHBmeml2amtrZmZ6YXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNzM0ODIsImV4cCI6MjA5MTk0OTQ4Mn0.3R0s6s91X7V-9k-3N7lW0p_f2j5k_p9q3m6z8x2w4v0";
     const CMS_STORAGE_KEY = "ARTUR_LANDING_CMS_V4";
     const LOCAL_LICENSES_KEY = "ARTUR_OWNER_LICENSES_LOG_V2";
     const CLOUD_LICENSE_REGISTRY_ID = "ARTUR_LICENSE_REGISTRY_BACKUP";
@@ -653,6 +657,7 @@
       pricePro: "Rp 1.490.000",
       titleHybrid: "Hybrid Enterprise (365 Hari)",
       priceHybrid: "Rp 2.490.000",
+      priceHybridMonthly: "Rp 249.000",
       titleLife: "Lifetime Enterprise",
       priceLifetime: "Rp 3.490.000",
       testiHeading: "Cerita Sukses Pemilik Cafe, Resto & Ritel",
@@ -1044,6 +1049,7 @@
       const p = String(planInput || "TRIAL").toUpperCase();
       if (p === "TRIAL" || p === "TRIAL_14_DAYS") return "TRIAL_14_DAYS";
       if (p === "PRO_MONTHLY") return "PRO_MONTHLY";
+      if (p === "HYBRID_MONTHLY") return "HYBRID_MONTHLY";
       if (p === "HYBRID" || p === "HYBRID_ANNUAL") return "HYBRID_ANNUAL";
       if (p === "LIFETIME") return "LIFETIME";
       return "PRO_ANNUAL";
@@ -1052,25 +1058,43 @@
     function generateCodeByPlan(planKey) {
       if (planKey === "TRIAL_14_DAYS") return `ARTUR-TRIAL-${randomSeg(4)}-${randomSeg(4)}`;
       if (planKey === "PRO_MONTHLY") return `ARTUR-PRO-M-${randomSeg(4)}-${randomSeg(4)}`;
-      if (planKey === "HYBRID_ANNUAL") return `ARTUR-HYB-${randomSeg(4)}-${randomSeg(4)}`;
+      if (planKey === "HYBRID_MONTHLY") return `ARTUR-HYB-M-${randomSeg(4)}-${randomSeg(4)}`;
+      if (planKey === "HYBRID_ANNUAL") return `ARTUR-HYB-Y-${randomSeg(4)}-${randomSeg(4)}`;
       if (planKey === "LIFETIME") return `ARTUR-LIFE-${randomSeg(4)}-${randomSeg(4)}`;
       return `ARTUR-PRO-${randomSeg(4)}-${randomSeg(4)}`;
     }
 
+    function isHybridPlanKey(planKey, code = "") {
+      const p = normalizePlanKey(planKey);
+      const c = String(code || "").toUpperCase();
+      return (
+        p === "HYBRID_MONTHLY" ||
+        p === "HYBRID_ANNUAL" ||
+        p === "LIFETIME" ||
+        p === "TRIAL_14_DAYS" ||
+        c.startsWith("ARTUR-HYB") ||
+        c.startsWith("ARTUR-LIFE") ||
+        c.startsWith("ARTUR-TRIAL")
+      );
+    }
+
     function getPlanMeta(planKey) {
       if (planKey === "TRIAL_14_DAYS") {
-        return { label: siteConfig.titleTrial || "Trial 14 Hari", price: "Rp 0 (Gratis 14 Hari)", days: 14, isPaid: false };
+        return { label: siteConfig.titleTrial || "Trial 14 Hari", price: "Rp 0 (Gratis 14 Hari)", days: 14, isPaid: false, moduleTier: "TRIAL", allowHybrid: true };
       }
       if (planKey === "PRO_MONTHLY") {
-        return { label: siteConfig.titleMonthly || "Pro Bulanan (30 Hari)", price: siteConfig.priceMonthly || "Rp 149.000", days: 30, isPaid: true };
+        return { label: siteConfig.titleMonthly || "Pro Bulanan (30 Hari)", price: siteConfig.priceMonthly || "Rp 149.000", days: 30, isPaid: true, moduleTier: "STANDARD", allowHybrid: false };
+      }
+      if (planKey === "HYBRID_MONTHLY") {
+        return { label: "Hybrid Bulanan Ritel + F&B (30 Hari)", price: siteConfig.priceHybridMonthly || "Rp 249.000", days: 30, isPaid: true, moduleTier: "HYBRID", allowHybrid: true };
       }
       if (planKey === "HYBRID_ANNUAL") {
-        return { label: siteConfig.titleHybrid || "Hybrid Enterprise (Ritel + F&B Corner)", price: siteConfig.priceHybrid || "Rp 2.490.000", days: 365, isPaid: true };
+        return { label: siteConfig.titleHybrid || "Hybrid Enterprise (Ritel + F&B Corner)", price: siteConfig.priceHybrid || "Rp 2.490.000", days: 365, isPaid: true, moduleTier: "HYBRID", allowHybrid: true };
       }
       if (planKey === "LIFETIME") {
-        return { label: siteConfig.titleLife || "Lifetime Enterprise", price: siteConfig.priceLifetime || "Rp 3.490.000", days: 36500, isPaid: true };
+        return { label: siteConfig.titleLife || "Lifetime Enterprise", price: siteConfig.priceLifetime || "Rp 3.490.000", days: 36500, isPaid: true, moduleTier: "ENTERPRISE", allowHybrid: true };
       }
-      return { label: siteConfig.titlePro || "Pro Tahunan (365 Hari)", price: siteConfig.pricePro || "Rp 1.490.000", days: 365, isPaid: true };
+      return { label: siteConfig.titlePro || "Pro Tahunan (365 Hari)", price: siteConfig.pricePro || "Rp 1.490.000", days: 365, isPaid: true, moduleTier: "STANDARD", allowHybrid: false };
     }
 
     function getLocalLicenseList() {
@@ -1228,8 +1252,14 @@
       window.open(`mailto:${encodeURIComponent(rec.owner_email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`, "_blank");
     }
 
-    function openTrialGeneratorModal(defaultPlan = "TRIAL") {
+    function openTrialGeneratorModal(defaultPlan = "TRIAL", prefillOldCode = "") {
       const selectedPlan = normalizePlanKey(defaultPlan);
+      const upgradeBanner = prefillOldCode
+        ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px]">
+             🔄 <strong>Upgrade Paket dari Lisensi:</strong> <code class="font-mono font-bold text-white">${escAttr(prefillOldCode)}</code>
+           </div>`
+        : "";
+
       openLandingModal(`
         <div class="p-6 sm:p-7 space-y-4 text-xs">
           <div class="flex items-start justify-between gap-3">
@@ -1241,6 +1271,8 @@
             <button onclick="closeLandingModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
 
+          ${upgradeBanner}
+
           <form onsubmit="submitLicenseRegistration(event)" class="space-y-3.5">
             <div>
               <label class="block font-bold text-slate-300 mb-1">Pilih Paket Lisensi *</label>
@@ -1248,7 +1280,8 @@
                 <option value="TRIAL_14_DAYS" ${selectedPlan === "TRIAL_14_DAYS" ? "selected" : ""}>Trial Gratis 14 Hari — Rp 0 (Langsung Aktif)</option>
                 <option value="PRO_MONTHLY" ${selectedPlan === "PRO_MONTHLY" ? "selected" : ""}>Pro Bulanan (30 Hari) — ${siteConfig.priceMonthly} (Status Awal: PENDING_PAYMENT)</option>
                 <option value="PRO_ANNUAL" ${selectedPlan === "PRO_ANNUAL" ? "selected" : ""}>Pro Tahunan (365 Hari) — ${siteConfig.pricePro} (Status Awal: PENDING_PAYMENT)</option>
-                <option value="HYBRID_ANNUAL" ${selectedPlan === "HYBRID_ANNUAL" ? "selected" : ""}>⚡ Hybrid Enterprise Ritel + F&amp;B (365 Hari) — ${siteConfig.priceHybrid || "Rp 2.490.000"} (Status Awal: PENDING_PAYMENT)</option>
+                <option value="HYBRID_MONTHLY" ${selectedPlan === "HYBRID_MONTHLY" ? "selected" : ""}>⚡ Hybrid Bulanan Ritel + F&amp;B (30 Hari) — ${siteConfig.priceHybridMonthly || "Rp 249.000"} (PENDING_PAYMENT)</option>
+                <option value="HYBRID_ANNUAL" ${selectedPlan === "HYBRID_ANNUAL" ? "selected" : ""}>⚡ Hybrid Enterprise Ritel + F&amp;B (365 Hari) — ${siteConfig.priceHybrid || "Rp 2.490.000"} (PENDING_PAYMENT)</option>
                 <option value="LIFETIME" ${selectedPlan === "LIFETIME" ? "selected" : ""}>Lifetime Enterprise — ${siteConfig.priceLifetime} (Status Awal: PENDING_PAYMENT)</option>
               </select>
             </div>
@@ -1303,6 +1336,8 @@
       const payload = {
         license_code: code,
         plan: planKey,
+        module_tier: meta.moduleTier,
+        allow_hybrid: meta.allowHybrid,
         outlet_name: outletName,
         owner_email: email,
         owner_phone: phone,
@@ -1319,14 +1354,26 @@
           const { error: upsertErr } = await sb.from("artur_licenses").upsert([{
             license_code: payload.license_code,
             plan: payload.plan,
+            module_tier: payload.module_tier,
+            allow_hybrid: payload.allow_hybrid,
             outlet_name: payload.outlet_name,
             owner_email: payload.owner_email,
             owner_phone: payload.owner_phone,
             status: payload.status,
             expires_at: payload.expires_at
           }], { onConflict: "license_code" });
+
           if (upsertErr) {
-            console.warn("Supabase artur_licenses upsert warning:", upsertErr.message);
+            // Fallback jika skema tabel lama belum memiliki kolom module_tier/allow_hybrid
+            await sb.from("artur_licenses").upsert([{
+              license_code: payload.license_code,
+              plan: payload.plan,
+              outlet_name: payload.outlet_name,
+              owner_email: payload.owner_email,
+              owner_phone: payload.owner_phone,
+              status: payload.status,
+              expires_at: payload.expires_at
+            }], { onConflict: "license_code" });
           }
         } catch (err) {}
 
@@ -1340,7 +1387,7 @@
       const planKey = normalizePlanKey(rec.plan);
       const meta = getPlanMeta(planKey);
       const isPending = String(rec.status || "").toUpperCase() === "PENDING_PAYMENT";
-      const isHybridPlan = planKey === "HYBRID_ANNUAL" || planKey === "LIFETIME";
+      const isHybridPlan = isHybridPlanKey(planKey, rec.license_code);
       const waMsg = encodeURIComponent(
         buildFormattedNotificationText(siteConfig.waOrderTemplate || DEFAULT_SITE_CONFIG.waOrderTemplate, rec)
       );
@@ -1431,7 +1478,7 @@
           </div>
 
           <div class="flex gap-2">
-            <input type="text" id="check-lic-input" value="${prefillCode}" placeholder="ARTUR-HYB-XXXX-XXXX" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono font-bold uppercase" />
+            <input type="text" id="check-lic-input" value="${prefillCode}" placeholder="ARTUR-HYB-Y-XXXX-XXXX" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono font-bold uppercase" />
             <button type="button" onclick="performLicenseLookup()" class="px-5 py-3 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-400 text-navy-950 font-black">Cek Status</button>
           </div>
 
@@ -1466,7 +1513,7 @@
 
       const st = String(found.status || "").toUpperCase();
       const isActive = st === "ACTIVE" || st === "LIFETIME" || st === "TRIAL";
-      const isHybrid = code.startsWith("ARTUR-HYB-") || code.startsWith("ARTUR-LIFE-") || code.startsWith("ARTUR-TRIAL-");
+      const isHybrid = isHybridPlanKey(found.plan, code) || Boolean(found.allow_hybrid);
       const expStr = (found.plan === "LIFETIME" || st === "LIFETIME")
         ? "SEUMUR HIDUP (LIFETIME)"
         : new Date(found.expires_at).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
@@ -1548,7 +1595,7 @@
         if (!merged.some(m => m.license_code === code)) {
           merged.push({
             license_code: code,
-            plan: code.startsWith("ARTUR-LIFE-") ? "LIFETIME" : code.startsWith("ARTUR-HYB-") ? "HYBRID_ANNUAL" : code.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : code.startsWith("ARTUR-TRIAL-") ? "TRIAL_14_DAYS" : "PRO_ANNUAL",
+            plan: code.startsWith("ARTUR-LIFE-") ? "LIFETIME" : code.startsWith("ARTUR-HYB-M-") ? "HYBRID_MONTHLY" : code.startsWith("ARTUR-HYB") ? "HYBRID_ANNUAL" : code.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : code.startsWith("ARTUR-TRIAL-") ? "TRIAL_14_DAYS" : "PRO_ANNUAL",
             outlet_name: "Outlet Terhubung via POS App",
             owner_email: "-",
             owner_phone: "-",
@@ -1620,7 +1667,16 @@
       const cleanCode = String(licenseCode || "").trim().toUpperCase();
       if (!cleanCode) return;
       const target = cachedLicenses.find(x => x.license_code === cleanCode) || {};
-      const planKey = normalizePlanKey(target.plan || (cleanCode.startsWith("ARTUR-LIFE-") ? "LIFETIME" : cleanCode.startsWith("ARTUR-HYB-") ? "HYBRID_ANNUAL" : cleanCode.startsWith("ARTUR-PRO-M-") ? "PRO_MONTHLY" : "PRO_ANNUAL"));
+      const inferredPlan = cleanCode.startsWith("ARTUR-LIFE-")
+        ? "LIFETIME"
+        : cleanCode.startsWith("ARTUR-HYB-M-")
+        ? "HYBRID_MONTHLY"
+        : cleanCode.startsWith("ARTUR-HYB")
+        ? "HYBRID_ANNUAL"
+        : cleanCode.startsWith("ARTUR-PRO-M-")
+        ? "PRO_MONTHLY"
+        : "PRO_ANNUAL";
+      const planKey = normalizePlanKey(target.plan || inferredPlan);
       const meta = getPlanMeta(planKey);
       const newStatus = planKey === "LIFETIME" ? "LIFETIME" : "ACTIVE";
       const newExpires = new Date(Date.now() + meta.days * 86400000).toISOString();
@@ -1629,6 +1685,8 @@
       const upsertRow = {
         license_code: cleanCode,
         plan: planKey,
+        module_tier: meta.moduleTier,
+        allow_hybrid: meta.allowHybrid,
         outlet_name: target.outlet_name || "Outlet ARTUR POS",
         owner_email: target.owner_email || "-",
         owner_phone: target.owner_phone || "-",
@@ -1643,7 +1701,19 @@
             .from("artur_licenses")
             .upsert([upsertRow], { onConflict: "license_code" });
           if (upsertErr) {
-            await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
+            const { error: fallbackErr } = await sb.from("artur_licenses").upsert([{
+              license_code: upsertRow.license_code,
+              plan: upsertRow.plan,
+              outlet_name: upsertRow.outlet_name,
+              owner_email: upsertRow.owner_email,
+              owner_phone: upsertRow.owner_phone,
+              status: upsertRow.status,
+              expires_at: upsertRow.expires_at,
+              updated_at: upsertRow.updated_at
+            }], { onConflict: "license_code" });
+            if (fallbackErr) {
+              await sb.rpc("sp_confirm_artur_payment", { p_license_code: cleanCode });
+            }
           }
         } catch (e) {
           try {
@@ -1772,6 +1842,7 @@
                   ${filtered.length === 0 ? `<tr><td colspan="5" class="p-6 text-center text-slate-500">Belum ada data lisensi pada filter ini.</td></tr>` : filtered.map(rec => {
                     const st = String(rec.status || "").toUpperCase();
                     const isPending = st === "PENDING_PAYMENT";
+                    const isHybrid = isHybridPlanKey(rec.plan, rec.license_code);
                     const badgeCls = isPending
                       ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
                       : (st === "ACTIVE" || st === "LIFETIME" || st === "TRIAL")
@@ -1787,7 +1858,7 @@
                           <div class="font-bold text-white">${rec.outlet_name || "-"}</div>
                           <div class="text-[11px] text-slate-400">${rec.owner_email || "-"} • ${rec.owner_phone || "-"}</div>
                         </td>
-                        <td class="p-3 font-bold ${rec.plan === 'HYBRID_ANNUAL' ? 'text-amber-300' : 'text-slate-200'}">${rec.plan}</td>
+                        <td class="p-3 font-bold ${isHybrid ? 'text-amber-300' : 'text-slate-200'}">${rec.plan}</td>
                         <td class="p-3">
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${st}</span>
                           <div class="text-[10px] text-slate-400 mt-1">s/d ${st === "LIFETIME" ? "Selamanya" : formatLicenseDateShort(rec.expires_at)}</div>
@@ -2087,7 +2158,7 @@
       safeRenderIcons();
     }
 
-  // =========================================================================
+    // =========================================================================
     // LOGIKA AI CUSTOMER SUPPORT WIDGET (RAKA — ARTUR POS AI)
     // =========================================================================
     let arturAiHistory = [];
@@ -2385,6 +2456,17 @@ PENGETAHUAN UTAMA ARTUR POS:
       loadSiteConfig();
       fetchAllLicensesForOwner(true);
       safeRenderIcons();
+
+      // Auto-buka modal upgrade jika diarahkan dari aplikasi ARTUR POS (?upgrade=HYBRID&code=...)
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const upg = urlParams.get("upgrade");
+        const oldCode = urlParams.get("code") || "";
+        if (upg) {
+          const targetPlan = upg.toUpperCase() === "HYBRID" ? "HYBRID_ANNUAL" : upg.toUpperCase();
+          setTimeout(() => openTrialGeneratorModal(targetPlan, oldCode), 400);
+        }
+      } catch (e) {}
     });
   </script>
 </body>
